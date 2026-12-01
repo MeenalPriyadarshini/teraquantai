@@ -96,7 +96,7 @@ public class AdminController {
                 + "(select count(*) from product_versions v where v.product_id=p.id) as \"versionCount\","
                 + "(select max(version_number) from product_versions v where v.product_id=p.id) as \"latestVersion\" "
                 + "from products p join categories c on c.id=p.category_id "
-                + "where (? is null or p.status=?) and (? is null or lower(p.title || ' ' || p.slug) like ?) "
+                + "where (cast(? as text) is null or p.status=?) and (cast(? as text) is null or lower(p.title || ' ' || p.slug) like ?) "
                 + "order by p.updated_at desc",
             normalizedStatus, normalizedStatus, term, term);
     }
