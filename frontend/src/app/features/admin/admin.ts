@@ -152,6 +152,11 @@ const emptyProductForm = (): ProductForm => ({
                     }
                     @if (product.status !== 'ARCHIVED') {
                       <button type="button" class="btn-outline" (click)="changeStatus(product, 'archive')">Archive</button>
+                    } @else {
+                      <button type="button" class="btn-outline" (click)="restoreProduct(product)">Restore to drafts</button>
+                    }
+                    @if (product.status !== 'PUBLISHED') {
+                      <button type="button" class="btn-outline text-red-700" (click)="deleteProduct(product)">Delete permanently</button>
                     }
                   </div>
                 </div>
@@ -273,6 +278,7 @@ export class Admin {
   protected readonly savingCategory = signal(false);
   protected readonly uploadingProductId = signal<string | null>(null);
   protected readonly selectedFileNames = signal<Record<string, string>>({});
+  private readonly selectedFiles = signal<Record<string, File | undefined>>({});
   protected readonly error = signal('');
   protected readonly notice = signal('');
 
@@ -374,10 +380,11 @@ export class Admin {
   protected selectReportFile(productId: string, input: HTMLInputElement): void {
     const file = input.files?.[0];
     this.selectedFileNames.update(current => ({ ...current, [productId]: file?.name ?? '' }));
+    this.selectedFiles.update(current => ({ ...current, [productId]: file }));
   }
 
   protected uploadVersion(product: AdminProduct, input: HTMLInputElement, note: HTMLInputElement): void {
-    const file = input.files?.[0];
+    const file = this.selectedFiles()[product.id];
     if (!file) { this.error.set('Choose a PDF, PPT or PPTX file first.'); return; }
     if (file.size > 50 * 1024 * 1024) { this.error.set('The maximum report size is 50 MB.'); return; }
     const body = new FormData();
@@ -397,6 +404,7 @@ export class Admin {
           input.value = '';
           note.value = '';
           this.selectedFileNames.update(current => ({ ...current, [product.id]: '' }));
+          this.selectedFiles.update(current => ({ ...current, [product.id]: undefined }));
           this.refresh();
         },
         error: error => {
@@ -414,6 +422,26 @@ export class Admin {
       .subscribe({
         next: () => { this.notice.set(`Product ${action} action completed.`); this.refresh(); },
         error: error => this.showError(error, `Could not ${action} the product.`),
+      });
+  }
+
+  protected restoreProduct(product: AdminProduct): void {
+    if (!window.confirm(`Restore “${product.title}” to drafts?`)) return;
+    this.withCsrf(() => this.http.post(
+      `${this.baseUrl}/admin/products/${product.id}/restore`, {}, { withCredentials: true }))
+      .subscribe({
+        next: () => { this.notice.set('Product restored to drafts.'); this.refresh(); },
+        error: error => this.showError(error, 'Could not restore product.'),
+      });
+  }
+
+  protected deleteProduct(product: AdminProduct): void {
+    if (!window.confirm(`Permanently delete “${product.title}” and its uploaded report versions? This cannot be undone. Products with orders cannot be deleted.`)) return;
+    this.withCsrf(() => this.http.delete(
+      `${this.baseUrl}/admin/products/${product.id}`, { withCredentials: true }))
+      .subscribe({
+        next: () => { this.notice.set('Product and its report files were deleted.'); this.refresh(); },
+        error: error => this.showError(error, 'Could not delete product. Products linked to orders must be archived instead.'),
       });
   }
 
