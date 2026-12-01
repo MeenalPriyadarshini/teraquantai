@@ -96,7 +96,9 @@ public class AdminController {
                 + "p.frequency,p.price_paise as \"pricePaise\",p.currency,p.file_format as format,p.status,"
                 + "p.published_at as \"publishedAt\","
                 + "(select count(*) from product_versions v where v.product_id=p.id) as \"versionCount\","
-                + "(select max(version_number) from product_versions v where v.product_id=p.id) as \"latestVersion\" "
+                + "(select max(version_number) from product_versions v where v.product_id=p.id) as \"latestVersion\","
+                + "(select original_filename from product_versions v where v.product_id=p.id order by version_number desc limit 1) as \"latestFilename\","
+                + "(select file_size_bytes from product_versions v where v.product_id=p.id order by version_number desc limit 1) as \"latestFileSizeBytes\" "
                 + "from products p join categories c on c.id=p.category_id "
                 + "where (cast(? as text) is null or p.status=?) and (cast(? as text) is null or lower(p.title || ' ' || p.slug) like ?) "
                 + "order by p.updated_at desc",
