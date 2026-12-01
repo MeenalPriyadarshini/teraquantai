@@ -12,6 +12,8 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -204,6 +206,38 @@ public class AdminController {
         product(id);
         jdbc.update("update products set status='ARCHIVED',updated_at=now() where id=?", id);
         return product(id);
+    }
+
+    @PostMapping("/products/{id}/restore")
+    @Transactional
+    public Map<String,Object> restore(@PathVariable UUID id) {
+        product(id);
+        jdbc.update("update products set status='DRAFT',published_at=null,updated_at=now() where id=? and status='ARCHIVED'", id);
+        return product(id);
+    }
+
+    @DeleteMapping("/products/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProduct(@PathVariable UUID id) {
+        product(id);
+        Long orders = jdbc.queryForObject("select count(*) from order_items where product_id=?", Long.class, id);
+        if (orders != null && orders > 0)
+            throw new IllegalArgumentException("This product has customer order history and cannot be permanently deleted. Archive it instead.");
+        List<String> keys = jdbc.queryForList(
+            "select storage_key from product_versions where product_id=?", String.class, id);
+        jdbc.update("delete from product_versions where product_id=?", id);
+        jdbc.update("delete from products where id=?", id);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() {
+                    for (String key : keys) {
+                        try { storage.delete(key); }
+                        catch (IOException ex) { /* Keep database deletion committed; orphan cleanup can retry safely. */ }
+                    }
+                }
+            });
+        }
     }
 
     @GetMapping("/products/{id}/versions")
