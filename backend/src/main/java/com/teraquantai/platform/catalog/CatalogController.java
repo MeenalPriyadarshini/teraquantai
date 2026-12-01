@@ -32,8 +32,8 @@ public class CatalogController {
         String joins = " from products p join categories c on c.id=p.category_id "
             + "left join lateral (select file_format,version_number,created_at from product_versions "
             + "where product_id=p.id order by version_number desc limit 1) v on true ";
-        String where = " where p.status='PUBLISHED' and c.active=true and (? is null or c.slug=?) "
-            + "and (? is null or lower(p.title || ' ' || p.summary) like ?) ";
+        String where = " where p.status='PUBLISHED' and c.active=true and (cast(? as text) is null or c.slug=?) "
+            + "and (cast(? as text) is null or lower(p.title || ' ' || p.summary) like ?) ";
         Long total = jdbc.queryForObject("select count(*) from products p join categories c on c.id=p.category_id "
             + where, Long.class, category, category, term, term);
         List<Map<String,Object>> content = jdbc.queryForList(
