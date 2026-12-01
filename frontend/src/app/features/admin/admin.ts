@@ -166,11 +166,17 @@ const emptyProductForm = (): ProductForm => ({
                 <div class="mt-4 border-t border-slate-100 pt-4">
                   <label class="block text-sm font-semibold text-ink-800">{{ product.versionCount === 0 ? 'Upload report file' : 'Upload correction / new version' }}</label>
                   <div class="mt-2 flex flex-wrap items-center gap-2">
-                    <input #reportFile type="file" accept=".pdf,.ppt,.pptx,application/pdf" class="block max-w-full text-sm" />
+                    <input #reportFile type="file" accept=".pdf,.ppt,.pptx,application/pdf" class="sr-only"
+                      (change)="selectReportFile(product.id, reportFile)" />
+                    <button type="button" class="btn-outline" (click)="reportFile.click()">Choose report file</button>
+                    <span class="min-w-0 break-all text-sm text-ink-600">{{ selectedFileNames()[product.id] || 'No file selected' }}</span>
                     <input #changeNote class="input-field min-w-48 flex-1" placeholder="Version note (optional)">
-                    <button type="button" class="btn-outline" (click)="uploadVersion(product, reportFile, changeNote)">Upload file</button>
+                    <button type="button" class="btn-primary" [disabled]="uploadingProductId() === product.id || !selectedFileNames()[product.id]"
+                      (click)="uploadVersion(product, reportFile, changeNote)">
+                      {{ uploadingProductId() === product.id ? 'Uploading…' : 'Upload file' }}
+                    </button>
                   </div>
-                  <p class="mt-1 text-xs text-ink-500">PDF, PPT or PPTX · maximum 50 MB · files are stored privately.</p>
+                  <p class="mt-1 text-xs text-ink-500">PDF, PPT or PPTX · maximum 50 MB · files are stored privately. Select a file first; its name will appear here before uploading.</p>
                 </div>
               </article>
             } @empty {
@@ -265,6 +271,8 @@ export class Admin {
   protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly savingCategory = signal(false);
+  protected readonly uploadingProductId = signal<string | null>(null);
+  protected readonly selectedFileNames = signal<Record<string, string>>({});
   protected readonly error = signal('');
   protected readonly notice = signal('');
 
@@ -363,6 +371,11 @@ export class Admin {
       });
   }
 
+  protected selectReportFile(productId: string, input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    this.selectedFileNames.update(current => ({ ...current, [productId]: file?.name ?? '' }));
+  }
+
   protected uploadVersion(product: AdminProduct, input: HTMLInputElement, note: HTMLInputElement): void {
     const file = input.files?.[0];
     if (!file) { this.error.set('Choose a PDF, PPT or PPTX file first.'); return; }
@@ -370,18 +383,26 @@ export class Admin {
     const body = new FormData();
     body.append('file', file);
     if (note.value.trim()) body.append('changeSummary', note.value.trim());
+    this.error.set('');
+    this.notice.set('');
+    this.uploadingProductId.set(product.id);
     this.withCsrf(() => this.http.post(
       `${this.baseUrl}/admin/products/${product.id}/${product.versionCount === 0 ? 'files' : 'versions'}`,
       body, { withCredentials: true }))
       .subscribe({
         next: () => {
+          this.uploadingProductId.set(null);
           this.notice.set(product.versionCount === 0 ? 'Report file uploaded successfully.' : 'New report version uploaded.');
           this.error.set('');
           input.value = '';
           note.value = '';
+          this.selectedFileNames.update(current => ({ ...current, [product.id]: '' }));
           this.refresh();
         },
-        error: error => this.showError(error, 'Report upload failed.'),
+        error: error => {
+          this.uploadingProductId.set(null);
+          this.showError(error, 'Report upload failed. Check the file type, size and backend response.');
+        },
       });
   }
 
