@@ -40,6 +40,8 @@ interface AdminProduct {
   publishedAt?: string;
   versionCount: number;
   latestVersion?: number;
+  latestFilename?: string;
+  latestFileSizeBytes?: number;
 }
 interface ProductForm {
   title: string;
@@ -141,6 +143,15 @@ const emptyProductForm = (): ProductForm => ({
                       · {{ product.format }} · {{ product.versionCount }} file version(s)
                       @if (product.forecastStartDate || product.forecastEndDate) { · {{ product.forecastStartDate || '—' }} to {{ product.forecastEndDate || '—' }} }
                     </p>
+                    @if (product.latestFilename) {
+                      <p class="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                        <strong>Uploaded report:</strong> {{ product.latestFilename }}
+                        · {{ product.latestFileSizeBytes ? (product.latestFileSizeBytes / 1024 / 1024).toFixed(2) + ' MB' : '' }}
+                        · Version {{ product.latestVersion }}
+                      </p>
+                    } @else {
+                      <p class="mt-2 text-xs text-amber-700">No report file uploaded yet.</p>
+                    }
                   </div>
                   <div class="flex flex-wrap gap-2">
                     <button type="button" class="btn-outline" (click)="editProduct(product)">Edit</button>
