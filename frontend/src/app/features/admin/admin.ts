@@ -95,17 +95,17 @@ const emptyProductForm = (): ProductForm => ({
 
       @if (summary(); as s) {
         <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <article class="card p-5"><p class="text-sm text-ink-500">All products</p><p class="mt-2 text-3xl font-extrabold">{{ s.totalProducts }}</p></article>
-          <article class="card p-5"><p class="text-sm text-ink-500">Published reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.publishedProducts }}</p></article>
-          <article class="card p-5"><p class="text-sm text-ink-500">Draft reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.draftProducts }}</p></article>
-          <article class="card p-5"><p class="text-sm text-ink-500">Archived reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.archivedProducts }}</p></article>
+          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('')"><p class="text-sm text-ink-500">All products</p><p class="mt-2 text-3xl font-extrabold">{{ s.totalProducts }}</p><p class="mt-1 text-xs text-brand-700">View all products →</p></button>
+          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('PUBLISHED')"><p class="text-sm text-ink-500">Published reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.publishedProducts }}</p><p class="mt-1 text-xs text-brand-700">View published →</p></button>
+          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('DRAFT')"><p class="text-sm text-ink-500">Draft reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.draftProducts }}</p><p class="mt-1 text-xs text-brand-700">View drafts →</p></button>
+          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('ARCHIVED')"><p class="text-sm text-ink-500">Archived reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.archivedProducts }}</p><p class="mt-1 text-xs text-brand-700">View archived →</p></button>
           <article class="card p-5"><p class="text-sm text-ink-500">Customers</p><p class="mt-2 text-3xl font-extrabold">{{ s.customers }}</p></article>
           <article class="card p-5"><p class="text-sm text-ink-500">Orders</p><p class="mt-2 text-3xl font-extrabold">{{ s.totalOrders }}</p></article>
         </div>
       }
 
       <div class="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
-        <section class="min-w-0">
+        <section id="product-catalogue" class="min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-bold text-ink-900">Product catalogue</h2>
@@ -294,6 +294,13 @@ export class Admin {
       next: data => this.categories.set(data),
       error: error => this.showError(error, 'Could not load categories.'),
     });
+  }
+
+  protected openProductList(status: string): void {
+    this.statusFilter = status;
+    this.search = '';
+    this.loadProducts();
+    setTimeout(() => document.getElementById('product-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   }
 
   protected loadProducts(): void {
