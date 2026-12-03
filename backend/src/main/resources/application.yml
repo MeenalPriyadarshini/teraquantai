@@ -55,6 +55,14 @@ app:
     password: ${ADMIN_PASSWORD:}
   security:
     token-expiry-minutes: 30
+  payments:
+    razorpay:
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+      base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
+      mode: ${RAZORPAY_MODE:test}
+      qr-expiry-minutes: ${RAZORPAY_QR_EXPIRY_MINUTES:8}
 
 logging:
   level:
