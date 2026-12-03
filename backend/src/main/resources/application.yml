@@ -62,7 +62,8 @@ app:
       webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
       base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
       mode: ${RAZORPAY_MODE:test}
-      qr-expiry-minutes: ${RAZORPAY_QR_EXPIRY_MINUTES:8}
+      # Razorpay QR API requires at least 15 minutes for close_by.
+      qr-expiry-minutes: ${RAZORPAY_QR_EXPIRY_MINUTES:15}
 
 logging:
   level:
