@@ -1,6 +1,7 @@
-import { Injectable, PLATFORM_ID, afterNextRender, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Product } from '../../shared/models/catalog.models';
+import { AuthService } from './auth.service';
 
 export interface CartItem {
   productId: string;
@@ -11,7 +12,12 @@ export interface CartItem {
   currency: 'INR';
 }
 
-const KEY = 'tq-cart-v2';
+const GUEST_KEY = 'tq-cart-guest-v1';
+const LEGACY_SHARED_KEY = 'tq-cart-v2';
+
+function userCartKey(userId: string): string {
+  return `tq-cart-user-${userId}-v1`;
+}
 
 function isCartItem(value: unknown): value is CartItem {
   if (!value || typeof value !== 'object') return false;
@@ -25,12 +31,14 @@ function isCartItem(value: unknown): value is CartItem {
     && item.currency === 'INR';
 }
 
-/** Browser cart only; backend revalidates product state and price at order creation. */
+/** Browser cart partitioned by authenticated user; backend revalidates product state and price. */
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly auth = inject(AuthService);
   private readonly _items = signal<CartItem[]>([]);
-  private ready = false;
+  private activeStorageKey = '';
+  private sessionReady = false;
 
   readonly items = this._items.asReadonly();
   readonly count = computed(() => this._items().length);
@@ -42,21 +50,78 @@ export class CartService {
   });
 
   constructor() {
-    afterNextRender(() => {
-      try {
-        const raw = localStorage.getItem(KEY);
-        if (raw) {
-          const parsed: unknown = JSON.parse(raw);
-          this._items.set(Array.isArray(parsed) ? parsed.filter(isCartItem) : []);
-        }
-      } catch { /* Start with an empty cart if browser storage is unavailable. */ }
-      this.ready = true;
+    if (!this.browser) return;
+
+    // The old key was shared by every account, so it cannot safely be assigned
+    // to any one customer. Retire it rather than leak one account's cart.
+    try { localStorage.removeItem(LEGACY_SHARED_KEY); } catch { /* Ignore storage errors. */ }
+
+    // Resolve the server session before selecting a storage partition.
+    this.auth.loadCurrentUser().subscribe({
+      next: () => {
+        this.sessionReady = true;
+        this.activateForUser(this.auth.user()?.id ?? null);
+      },
+      error: () => {
+        this.sessionReady = true;
+        this.activateForUser(null);
+      },
     });
+
+    // Login/logout/account switching changes the active cart partition.
+    effect(() => {
+      const userId = this.auth.user()?.id ?? null;
+      if (!this.sessionReady) return;
+      this.activateForUser(userId);
+    });
+
+    // Persist only to the currently selected guest/account key.
     effect(() => {
       const items = this._items();
-      if (!this.browser || !this.ready) return;
-      try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* Ignore storage errors. */ }
+      if (!this.browser || !this.sessionReady || !this.activeStorageKey) return;
+      try { localStorage.setItem(this.activeStorageKey, JSON.stringify(items)); }
+      catch { /* Ignore storage errors. */ }
     });
+  }
+
+  private activateForUser(userId: string | null): void {
+    const nextKey = userId ? userCartKey(userId) : GUEST_KEY;
+    if (nextKey === this.activeStorageKey) return;
+
+    this.activeStorageKey = nextKey;
+    try {
+      const raw = localStorage.getItem(nextKey);
+      if (!raw) {
+        this._items.set([]);
+        return;
+      }
+      const parsed: unknown = JSON.parse(raw);
+      this._items.set(Array.isArray(parsed) ? parsed.filter(isCartItem) : []);
+    } catch {
+      this._items.set([]);
+    }
+  }
+
+  /** Merge the current guest cart into the signed-in customer's own cart after a successful login. */
+  mergeGuestIntoUser(userId: string): void {
+    if (!this.browser || !userId) return;
+    this.activateForUser(userId);
+
+    let guestItems: CartItem[] = [];
+    try {
+      const raw = localStorage.getItem(GUEST_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        guestItems = Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
+      }
+    } catch { /* Ignore an invalid guest cart. */ }
+
+    const merged = [...this._items()];
+    for (const item of guestItems) {
+      if (!merged.some((existing) => existing.productId === item.productId)) merged.push(item);
+    }
+    this._items.set(merged);
+    try { localStorage.removeItem(GUEST_KEY); } catch { /* Ignore storage errors. */ }
   }
 
   has(slug: string | undefined): boolean {
