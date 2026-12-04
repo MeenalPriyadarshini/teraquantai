@@ -58,6 +58,7 @@ public class RazorpayPaymentController {
             orderId, userId);
         if (!"PENDING_PAYMENT".equals(order.get("status")))
             throw new IllegalArgumentException("This order is not awaiting payment.");
+        jdbc.update("update payment_attempts set status='EXPIRED',updated_at=now() where order_id=? and status='ACTIVE' and expires_at<=now()", orderId);
         Long active = jdbc.queryForObject(
             "select count(*) from payment_attempts where order_id=? and status='ACTIVE' and expires_at>now()",
             Long.class, orderId);
@@ -134,18 +135,21 @@ public class RazorpayPaymentController {
             String qrId = qr.path("id").asText("");
             String paymentId = payment.path("id").asText("");
             long paidAmount = payment.path("amount").asLong(-1);
+            String currency = payment.path("currency").asText("");
             boolean captured = payment.path("status").asText("").equals("captured")
-                || payment.path("captured").asBoolean(false);
+                && payment.path("captured").asBoolean(false);
             var rows = jdbc.queryForList(
                 "select id,order_id,amount_paise from payment_attempts where provider_qr_code_id=? for update", qrId);
-            if (!rows.isEmpty() && captured) {
+            if (!rows.isEmpty() && captured && !paymentId.isBlank() && "INR".equals(currency)) {
                 Map<String,Object> attempt = rows.get(0);
                 long expectedAmount = ((Number) attempt.get("amount_paise")).longValue();
                 UUID orderId = (UUID) attempt.get("order_id");
                 if (paidAmount == expectedAmount) {
-                    jdbc.update("update payment_attempts set status='PAID',provider_payment_id=?,updated_at=now() where id=?",
+                    int updated = jdbc.update("update payment_attempts set status='PAID',provider_payment_id=?,updated_at=now() where id=? and status<>'PAID'",
                         paymentId, attempt.get("id"));
-                    jdbc.update("update customer_orders set status='PAID',updated_at=now() where id=? and status='PENDING_PAYMENT'", orderId);
+                    if (updated == 1) {
+                        jdbc.update("update customer_orders set status='PAID',updated_at=now() where id=? and status in ('PENDING_PAYMENT','EXPIRED')", orderId);
+                    }
                 }
             }
         }
