@@ -1,20 +1,21 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { interval, Subscription, switchMap, takeWhile } from 'rxjs';
 import { CartService } from '../../core/services/cart.service';
-import { OrderService } from '../../core/services/order.service';
+import { OrderService, RazorpayQrResponse } from '../../core/services/order.service';
 import { InrPipe } from '../../shared/pipes/inr.pipe';
 import { CustomerOrder } from '../../shared/models/order.models';
 import { apiErrorMessage } from '../../shared/utils/api-error';
 
 @Component({
   selector: 'app-checkout',
-  imports: [FormsModule, RouterLink, InrPipe],
+  imports: [RouterLink, InrPipe, DatePipe],
   template: `
     <section class="container-page py-12">
       <a routerLink="/cart" class="text-sm font-semibold text-brand-700 hover:underline">← Back to cart</a>
       <h1 class="mt-3 text-3xl font-extrabold text-ink-900">Checkout</h1>
-      <p class="mt-2 text-sm text-ink-500">Review your order before creating a payment request.</p>
+      <p class="mt-2 text-sm text-ink-500">Review your order before creating a secure payment request.</p>
       @if (error()) { <p role="alert" class="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">{{ error() }}</p> }
       @if (!createdOrder()) {
         <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -29,9 +30,9 @@ import { apiErrorMessage } from '../../shared/utils/api-error';
             <h2 class="font-bold text-ink-900">Order total</h2>
             <p class="mt-3 text-2xl font-extrabold text-ink-900">{{ cart.total() | inr }}</p>
             @if (cart.total() === null) {
-              <p class="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">This sample report has no selling price yet. Checkout is available for journey testing, but order creation and payment are disabled until the administrator sets a price.</p>
+              <p class="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">A report has no selling price yet. Ask the administrator to set its price before checkout.</p>
             } @else {
-              <p class="mt-2 text-xs text-ink-500">The server will re-check product availability and calculate the final amount.</p>
+              <p class="mt-2 text-xs text-ink-500">The server recalculates the final amount from published product prices.</p>
               <button type="button" (click)="createOrder()" [disabled]="!cart.items().length || creating()" class="btn-primary mt-6 w-full justify-center disabled:opacity-50">{{ creating() ? 'Creating order…' : 'Continue to payment' }}</button>
             }
           </aside>
@@ -40,55 +41,102 @@ import { apiErrorMessage } from '../../shared/utils/api-error';
         <div class="card mt-8 max-w-2xl p-6">
           <p class="text-sm font-semibold text-brand-700">Order created</p>
           <h2 class="mt-2 text-xl font-bold text-ink-900">Order {{ createdOrder()?.orderNumber }}</h2>
-          <p class="mt-2 text-sm text-ink-600">Your order is awaiting payment. Use the official payment QR/details provided by TerraQuantAI and submit the UTR/reference below.</p>
-          <div class="mt-5 rounded-xl bg-brand-50 p-4"><p class="text-sm text-ink-600">Amount to pay</p><p class="mt-1 text-2xl font-extrabold text-ink-900">{{ createdOrder()?.totalPaise | inr }}</p><p class="mt-2 text-xs text-ink-600">Payment QR details will appear here once configured by the administrator.</p></div>
-          <form class="mt-6 space-y-4" (ngSubmit)="submitPayment()" #paymentForm="ngForm">
-            <div><label for="utr" class="mb-1.5 block text-sm font-semibold text-ink-900">UTR / transaction reference</label><input id="utr" name="utr" required minlength="6" maxlength="80" [(ngModel)]="utr" class="w-full rounded-xl border border-brand-200 px-4 py-3 text-sm outline-none focus:border-brand-600" placeholder="Enter your payment reference" /></div>
-            <div><label for="screenshot" class="mb-1.5 block text-sm font-semibold text-ink-900">Payment screenshot (optional)</label><input id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" (change)="selectScreenshot($event)" class="block w-full text-sm text-ink-600" /><p class="mt-1 text-xs text-ink-500">Optional. Do not upload full account numbers, passwords or OTPs.</p></div>
-            <button type="submit" [disabled]="paymentForm.invalid || submitting()" class="btn-primary w-full justify-center disabled:opacity-50">{{ submitting() ? 'Submitting…' : 'Submit payment for verification' }}</button>
-          </form>
+          <div class="mt-5 rounded-xl bg-brand-50 p-4">
+            <p class="text-sm text-ink-600">Amount to pay</p>
+            <p class="mt-1 text-2xl font-extrabold text-ink-900">{{ createdOrder()?.totalPaise | inr }}</p>
+          </div>
+          @if (createdOrder()?.status === 'PAID') {
+            <p role="status" class="mt-5 rounded-xl bg-green-50 p-4 text-sm font-semibold text-green-800">Payment confirmed. Your purchased reports are now available in My Orders.</p>
+            <a routerLink="/account/orders" class="btn-primary mt-4 inline-flex">View my orders</a>
+          } @else if (qr()) {
+            <div class="mt-6 text-center">
+              <h3 class="font-bold text-ink-900">Scan to pay with UPI</h3>
+              <p class="mt-1 text-sm text-ink-600">Single-use QR · Exact amount · Expires {{ qr()!.expiresAt | date:'shortTime' }}</p>
+              @if (qr()!.imageUrl) {
+                <img [src]="qr()!.imageUrl" alt="Razorpay UPI payment QR code" class="mx-auto mt-4 h-64 w-64 rounded-xl border border-brand-100 object-contain" />
+              } @else {
+                <a [href]="qr()!.shortUrl" target="_blank" rel="noopener" class="mt-4 inline-flex btn-outline">Open payment QR</a>
+              }
+              <p class="mt-4 text-sm text-ink-600">Keep this page open. We are checking payment status automatically.</p>
+              <p class="mt-2 text-xs text-ink-500">Test Mode QR codes cannot be paid using real UPI apps. We'll use a simulated webhook to test confirmation.</p>
+            </div>
+          } @else if (qrLoading()) {
+            <p class="mt-5 text-sm text-ink-600">Creating your secure Razorpay QR code…</p>
+          } @else {
+            <button type="button" (click)="generateQr()" class="btn-primary mt-5 w-full justify-center">Generate payment QR</button>
+          }
+          @if (paymentState() === 'EXPIRED') {
+            <p role="status" class="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">This QR has expired. You can request a fresh payment QR below.</p>
+            <button type="button" (click)="generateQr()" [disabled]="qrLoading()" class="btn-outline mt-3 w-full justify-center">Generate a new QR</button>
+          }
+          @if (paymentState() === 'PAID') {
+            <p role="status" class="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">Payment received and verified successfully.</p>
+            <a routerLink="/account/orders" class="btn-primary mt-3 inline-flex">Go to My Orders</a>
+          }
+          @if (paymentState() === 'FAILED') {
+            <p role="status" class="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">Payment could not be confirmed. Please generate a new QR or contact support.</p>
+            <button type="button" (click)="generateQr()" [disabled]="qrLoading()" class="btn-outline mt-3 w-full justify-center">Try another QR</button>
+          }
         </div>
       }
     </section>
   `,
 })
-export class Checkout {
+export class Checkout implements OnDestroy {
   protected readonly cart = inject(CartService);
   private readonly orders = inject(OrderService);
-  private readonly router = inject(Router);
   protected readonly creating = signal(false);
-  protected readonly submitting = signal(false);
+  protected readonly qrLoading = signal(false);
   protected readonly error = signal('');
   protected readonly createdOrder = signal<CustomerOrder | null>(null);
-  protected utr = '';
-  private screenshot?: File;
+  protected readonly qr = signal<RazorpayQrResponse | null>(null);
+  protected readonly paymentState = signal('');
+  private pollSubscription?: Subscription;
+
+  ngOnDestroy(): void { this.pollSubscription?.unsubscribe(); }
 
   protected createOrder(): void {
     if (!this.cart.items().length || this.cart.total() === null || this.creating()) return;
     this.creating.set(true); this.error.set('');
     this.orders.createOrder(this.cart.items()).subscribe({
-      next: (order) => { this.createdOrder.set(order); this.creating.set(false); },
+      next: (order) => { this.createdOrder.set(order); this.creating.set(false); this.generateQr(); },
       error: (err: unknown) => { this.creating.set(false); this.error.set(apiErrorMessage(err, 'We could not create your order. Please try again.')); },
     });
   }
 
-  protected selectScreenshot(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) { this.screenshot = undefined; return; }
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-      this.error.set('Choose a PNG, JPG or WebP image up to 5 MB.'); input.value = ''; this.screenshot = undefined; return;
-    }
-    this.error.set(''); this.screenshot = file;
+  protected generateQr(): void {
+    const order = this.createdOrder();
+    if (!order || this.qrLoading()) return;
+    this.qrLoading.set(true); this.error.set(''); this.paymentState.set('');
+    this.orders.createRazorpayQr(order.id).subscribe({
+      next: (response) => {
+        this.qr.set(response); this.qrLoading.set(false); this.startPolling(order.id);
+      },
+      error: (err: unknown) => {
+        this.qrLoading.set(false);
+        this.error.set(apiErrorMessage(err, 'We could not create a Razorpay QR code. Check Test Mode API credentials and try again.'));
+      },
+    });
   }
 
-  protected submitPayment(): void {
-    const order = this.createdOrder();
-    if (!order || this.submitting()) return;
-    this.submitting.set(true); this.error.set('');
-    this.orders.submitPaymentReference(order.id, this.utr, this.screenshot).subscribe({
-      next: () => { this.submitting.set(false); this.cart.clear(); this.router.navigate(['/account/orders'], { queryParams: { submitted: '1' } }); },
-      error: (err: unknown) => { this.submitting.set(false); this.error.set(apiErrorMessage(err, 'We could not submit your payment reference. Please try again.')); },
+  private startPolling(orderId: string): void {
+    this.pollSubscription?.unsubscribe();
+    this.pollSubscription = interval(4000).pipe(
+      switchMap(() => this.orders.getRazorpayStatus(orderId)),
+      takeWhile((result) => result.orderStatus !== 'PAID' && result.payment?.status !== 'EXPIRED' && result.payment?.status !== 'FAILED', true),
+    ).subscribe({
+      next: (result) => {
+        if (result.orderStatus === 'PAID') {
+          this.paymentState.set('PAID');
+          this.createdOrder.update((order) => order ? { ...order, status: 'PAID' } : order);
+          this.cart.clear();
+          this.pollSubscription?.unsubscribe();
+        } else if (result.payment?.status === 'EXPIRED' || result.payment?.status === 'FAILED') {
+          this.paymentState.set(result.payment.status);
+          this.pollSubscription?.unsubscribe();
+        }
+      },
+      error: () => { /* A transient status request failure is retried on the next interval. */ },
     });
   }
 }
