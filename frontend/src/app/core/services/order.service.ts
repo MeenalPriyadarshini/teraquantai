@@ -20,6 +20,18 @@ export class OrderService {
     return this.withCsrf(() => this.http.post<CustomerOrder>(`${this.baseUrl}/orders`, body, { withCredentials: true }));
   }
 
+  createRazorpayQr(orderId: string): Observable<RazorpayQrResponse> {
+    return this.withCsrf(() => this.http.post<RazorpayQrResponse>(
+      `${this.baseUrl}/orders/${encodeURIComponent(orderId)}/razorpay-qr`, {}, { withCredentials: true },
+    ));
+  }
+
+  getRazorpayStatus(orderId: string): Observable<RazorpayStatusResponse> {
+    return this.http.get<RazorpayStatusResponse>(
+      `${this.baseUrl}/orders/${encodeURIComponent(orderId)}/razorpay-status`, { withCredentials: true },
+    );
+  }
+
   submitPaymentReference(orderId: string, utrReference: string, screenshot?: File): Observable<CustomerOrder> {
     const body = new FormData();
     body.append('utrReference', utrReference.trim());
@@ -42,4 +54,17 @@ export class OrderService {
       `${this.baseUrl}/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(productId)}/download`, {}, { withCredentials: true },
     ));
   }
+}
+
+export interface RazorpayQrResponse {
+  qrCodeId: string;
+  imageUrl: string;
+  shortUrl: string;
+  expiresAt: string;
+  amountPaise: number;
+}
+
+export interface RazorpayStatusResponse {
+  orderStatus: string;
+  payment: { status?: string; qrCodeId?: string; expiresAt?: string };
 }
