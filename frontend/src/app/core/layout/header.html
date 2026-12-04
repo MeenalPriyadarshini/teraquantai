@@ -45,7 +45,7 @@
             }
           </a>
           <div class="relative hidden sm:block">
-            <button type="button" (click)="accountMenuOpen.update(v => !v)" [attr.aria-expanded]="accountMenuOpen()"
+            <button type="button" (click)="toggleAccountMenu()" [attr.aria-expanded]="accountMenuOpen()"
                     aria-label="Open account menu" class="grid size-10 place-items-center rounded-full bg-brand-50 text-brand-800 ring-1 ring-brand-200 hover:bg-brand-100">
               <app-icon name="user-round" class="size-5" />
             </button>
