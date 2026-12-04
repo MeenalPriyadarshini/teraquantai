@@ -30,7 +30,7 @@
           } @else if (inCart()) {
             <a routerLink="/cart" class="btn-outline"><app-icon name="check" class="size-4" /> Added · View cart</a>
           } @else {
-            <button type="button" class="btn-primary" (click)="cart.add(p)"><app-icon name="cart" class="size-4" /> Add to Cart</button>
+            <button type="button" class="btn-primary" (click)="addToCart(p)"><app-icon name="cart" class="size-4" /> {{ auth.isAuthenticated() ? 'Add to Cart' : 'Sign in to add' }}</button>
           }
         </div>
         @if (p.pricePaise == null) {
