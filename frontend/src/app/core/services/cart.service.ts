@@ -129,6 +129,7 @@ export class CartService {
   }
 
   add(product: Product): void {
+    if (!this.auth.isAuthenticated()) return;
     // Published but unpriced products may be placed in the cart for the
     // customer journey preview. Checkout stays blocked until the server prices it.
     if (product.status !== 'published') return;
