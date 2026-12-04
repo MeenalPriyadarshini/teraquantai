@@ -1,4 +1,4 @@
-export type OrderStatus = 'PENDING_PAYMENT' | 'PAYMENT_UNDER_REVIEW' | 'PAID' | 'REJECTED' | 'CANCELLED';
+export type OrderStatus = 'PENDING_PAYMENT' | 'PAYMENT_UNDER_REVIEW' | 'PAID' | 'REJECTED' | 'CANCELLED' | 'FAILED' | 'EXPIRED' | 'REFUNDED';
 
 export interface OrderItem {
   productId: string;
