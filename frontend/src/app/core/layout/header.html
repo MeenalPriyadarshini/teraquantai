@@ -44,10 +44,10 @@
               <span class="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-brand-800 px-1 text-[11px] font-bold leading-5 text-white">{{ cart.count() }}</span>
             }
           </a>
-          <div class="relative hidden sm:block">
+          <div class="relative">
             <button type="button" (click)="toggleAccountMenu()" [attr.aria-expanded]="accountMenuOpen()"
                     aria-label="Open account menu" class="grid size-10 place-items-center rounded-full bg-brand-50 text-brand-800 ring-1 ring-brand-200 hover:bg-brand-100">
-              <app-icon name="user-round" class="size-5" />
+              <span class="text-xs font-extrabold tracking-wide">{{ accountInitials() }}</span>
             </button>
             @if (accountMenuOpen()) {
               <div class="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl bg-white p-3 shadow-card ring-1 ring-brand-100">
