@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon } from '../../shared/ui/icon';
 import { Logo } from '../../shared/ui/logo';
@@ -15,6 +16,22 @@ export class Header {
   protected readonly nav = NAV;
   protected readonly cart = inject(CartService);
   protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  protected readonly signingOut = signal(false);
+  protected readonly accountMenuOpen = signal(false);
+
+  constructor() {
+    this.auth.loadCurrentUser().subscribe({ error: () => undefined });
+  }
+
+  protected signOut(): void {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    this.auth.logout().subscribe({
+      next: () => { this.signingOut.set(false); this.accountMenuOpen.set(false); this.router.navigateByUrl('/'); },
+      error: () => this.signingOut.set(false),
+    });
+  }
   protected readonly menuOpen = signal(false);
 
   protected toggle(): void { this.menuOpen.update((v) => !v); }
