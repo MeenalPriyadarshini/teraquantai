@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-login',
@@ -52,7 +51,6 @@ import { CartService } from '../../core/services/cart.service';
 })
 export class Login {
   private readonly auth = inject(AuthService);
-  private readonly cart = inject(CartService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -81,8 +79,6 @@ export class Login {
           this.router.navigate(['/verify-email'], { queryParams: { email: user.email } });
           return;
         }
-        // Move guest selections into this customer's isolated cart only after verified login.
-        this.cart.mergeGuestIntoUser(user.id);
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         const safeReturnUrl = returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
           ? returnUrl
