@@ -23,6 +23,16 @@ export class Header {
     this.auth.loadCurrentUser().subscribe({ error: () => undefined });
   }
 
+  protected accountInitials(): string {
+    const user = this.auth.user();
+    const displayName = user?.displayName?.trim();
+    const source = displayName || (user?.email?.split('@')[0] ?? 'user');
+    const parts = source.split(/[\\s._-]+/).filter(Boolean);
+    return (parts.length > 1
+      ? parts.slice(0, 2).map((part) => part[0]).join('')
+      : source.slice(0, 2)).toUpperCase();
+  }
+
   protected toggleAccountMenu(): void { this.accountMenuOpen.update((open) => !open); }
 
   protected signOut(): void {
