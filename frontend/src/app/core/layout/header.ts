@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon } from '../../shared/ui/icon';
 import { Logo } from '../../shared/ui/logo';
 import { NAV } from '../config/site.config';
@@ -23,6 +22,8 @@ export class Header {
   constructor() {
     this.auth.loadCurrentUser().subscribe({ error: () => undefined });
   }
+
+  protected toggleAccountMenu(): void { this.accountMenuOpen.update((open) => !open); }
 
   protected signOut(): void {
     if (this.signingOut()) return;
