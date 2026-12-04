@@ -1,8 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
+import { AuthService } from '../../core/services/auth.service';
 import { CatalogService } from '../../core/services/catalog.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ProductImage } from '../../shared/components/product-image';
@@ -23,6 +24,16 @@ export class ProductDetail {
   private readonly catalog = inject(CatalogService);
   private readonly doc = inject(DOCUMENT);
   protected readonly cart = inject(CartService);
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected addToCart(product: import('../../shared/models/catalog.models').Product): void {
+    if (!this.auth.isAuthenticated()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+      return;
+    }
+    this.cart.add(product);
+  }
 
   protected readonly res = rxResource({
     params: () => this.slug(),
