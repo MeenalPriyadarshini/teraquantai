@@ -50,7 +50,7 @@ public class AuthController {
         this.mailDeliveryService = mailDeliveryService;
     }
 
-    public record RegisterRequest(@Email @NotBlank String email, @Size(min=8,max=100) String password) {}
+    public record RegisterRequest(@NotBlank @Size(min=2,max=120) String displayName, @Email @NotBlank String email, @Size(min=8,max=100) String password) {}
     public record LoginRequest(@Email @NotBlank String email, @NotBlank String password) {}
     public record TokenRequest(@NotBlank String token) {}
     public record ResetRequest(@NotBlank String token, @Size(min=8,max=100) String newPassword) {}
@@ -68,8 +68,8 @@ public class AuthController {
         if (jdbc.queryForObject("select count(*) from users where email = ?", Integer.class, email) > 0)
             throw new IllegalArgumentException("An account with this email may already exist. Try signing in.");
         UUID id = UUID.randomUUID();
-        jdbc.update("insert into users(id,email,password_hash,role,email_verified) values (?,?,?,'CUSTOMER',false)",
-            id, email, encoder.encode(request.password()));
+        jdbc.update("insert into users(id,email,display_name,password_hash,role,email_verified) values (?,?,?,?,'CUSTOMER',false)",
+            id, email, request.displayName().trim(), encoder.encode(request.password()));
         issueToken(id, "EMAIL_VERIFY", "verify-email");
         return new MessageResponse("Account created. Check your email for the verification link.");
     }
