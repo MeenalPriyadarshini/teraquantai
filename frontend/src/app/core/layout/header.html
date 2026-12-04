@@ -36,15 +36,33 @@
            class="hidden size-10 place-items-center rounded-full bg-white text-ink-900 ring-1 ring-brand-100 hover:bg-brand-50 sm:grid">
           <app-icon name="search" class="size-5" />
         </a>
-        <a routerLink="/cart" [attr.aria-label]="'Cart, ' + cart.count() + ' items'"
-           class="relative grid size-10 place-items-center rounded-full bg-white text-ink-900 ring-1 ring-brand-100 hover:bg-brand-50">
-          <app-icon name="cart" class="size-5" />
-          @if (cart.count() > 0) {
-            <span class="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-brand-800 px-1 text-[11px] font-bold leading-5 text-white">{{ cart.count() }}</span>
-          }
-        </a>
-        @if (auth.isAdmin()) { <a routerLink="/admin" class="btn-outline hidden px-4! py-2.5! sm:inline-flex">Admin</a> }
-        <a routerLink="/login" class="btn-primary px-5! py-2.5!">Login</a>
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/cart" [attr.aria-label]="'Cart, ' + cart.count() + ' items'"
+             class="relative grid size-10 place-items-center rounded-full bg-white text-ink-900 ring-1 ring-brand-100 hover:bg-brand-50">
+            <app-icon name="cart" class="size-5" />
+            @if (cart.count() > 0) {
+              <span class="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-brand-800 px-1 text-[11px] font-bold leading-5 text-white">{{ cart.count() }}</span>
+            }
+          </a>
+          <div class="relative hidden sm:block">
+            <button type="button" (click)="accountMenuOpen.update(v => !v)" [attr.aria-expanded]="accountMenuOpen()"
+                    aria-label="Open account menu" class="grid size-10 place-items-center rounded-full bg-brand-50 text-brand-800 ring-1 ring-brand-200 hover:bg-brand-100">
+              <app-icon name="user-round" class="size-5" />
+            </button>
+            @if (accountMenuOpen()) {
+              <div class="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl bg-white p-3 shadow-card ring-1 ring-brand-100">
+                <p class="truncate px-3 py-2 text-xs text-ink-500">{{ auth.user()?.email }}</p>
+                <a routerLink="/account" (click)="accountMenuOpen.set(false)" class="block rounded-xl px-3 py-2 text-sm font-semibold text-ink-900 hover:bg-brand-50">My Account</a>
+                <a routerLink="/account/orders" (click)="accountMenuOpen.set(false)" class="block rounded-xl px-3 py-2 text-sm font-semibold text-ink-900 hover:bg-brand-50">My Orders</a>
+                @if (auth.isAdmin()) { <a routerLink="/admin" (click)="accountMenuOpen.set(false)" class="block rounded-xl px-3 py-2 text-sm font-semibold text-ink-900 hover:bg-brand-50">Admin dashboard</a> }
+                <button type="button" (click)="signOut()" [disabled]="signingOut()" class="mt-2 w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">{{ signingOut() ? 'Signing out…' : 'Sign out' }}</button>
+              </div>
+            }
+          </div>
+        } @else {
+          <a routerLink="/login" class="btn-outline px-4! py-2.5!">Login</a>
+          <a routerLink="/signup" class="btn-primary px-4! py-2.5!">Sign up</a>
+        }
         <button type="button" (click)="toggle()" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-menu"
                 aria-label="Toggle menu"
                 class="grid size-10 place-items-center rounded-full ring-1 ring-brand-100 hover:bg-brand-50 lg:hidden">
@@ -57,7 +75,15 @@
     @if (menuOpen()) {
       <nav id="mobile-menu" aria-label="Mobile" class="mt-2 rounded-3xl bg-white p-3 shadow-card ring-1 ring-brand-100 lg:hidden">
         <ul class="space-y-1">
-          @if (auth.isAdmin()) { <li><a routerLink="/admin" (click)="close()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-brand-800 hover:bg-brand-50">Admin dashboard</a></li> }
+          @if (auth.isAuthenticated()) {
+            <li><a routerLink="/account" (click)="close()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-brand-800 hover:bg-brand-50">My Account</a></li>
+            <li><a routerLink="/account/orders" (click)="close()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-ink-900 hover:bg-brand-50">My Orders</a></li>
+            @if (auth.isAdmin()) { <li><a routerLink="/admin" (click)="close()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-brand-800 hover:bg-brand-50">Admin dashboard</a></li> }
+            <li><button type="button" (click)="close(); signOut()" [disabled]="signingOut()" class="w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-700 hover:bg-red-50">Sign out</button></li>
+          } @else {
+            <li><a routerLink="/login" (click)="close()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-ink-900 hover:bg-brand-50">Login</a></li>
+            <li><a routerLink="/signup" (click)="close()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-brand-800 hover:bg-brand-50">Create account</a></li>
+          }
           @for (item of nav; track item.label) {
             <li>
               <a [routerLink]="item.path" (click)="close()" routerLinkActive="bg-brand-50 text-brand-800"
