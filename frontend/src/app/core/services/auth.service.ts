@@ -23,8 +23,8 @@ export class AuthService {
       .pipe(switchMap(() => request()));
   }
 
-  register(email: string, password: string): Observable<AuthMessageResponse> {
-    const body: RegisterRequest = { email: email.trim().toLowerCase(), password };
+  register(displayName: string, email: string, password: string): Observable<AuthMessageResponse> {
+    const body: RegisterRequest = { displayName: displayName.trim(), email: email.trim().toLowerCase(), password };
     return this.withCsrf(() => this.http.post<AuthMessageResponse>(`${this.baseUrl}/auth/register`, body, { withCredentials: true }));
   }
 
