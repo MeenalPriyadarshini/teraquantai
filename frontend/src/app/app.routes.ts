@@ -12,7 +12,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
   { path: 'solutions', title: 'Solutions | TerraQuantAI', loadComponent: () => import('./features/solutions/solutions').then((m) => m.Solutions) },
   { path: 'solutions/:slug', loadComponent: () => import('./features/product-detail/product-detail').then((m) => m.ProductDetail) },
-  { path: 'cart', title: 'Your Cart | TerraQuantAI', loadComponent: () => import('./features/cart/cart').then((m) => m.Cart) },
+  { path: 'cart', title: 'Your Cart | TerraQuantAI', canActivate: [authGuard], loadComponent: () => import('./features/cart/cart').then((m) => m.Cart) },
 
   { path: 'login', title: 'Login | TerraQuantAI', loadComponent: () => import('./features/auth/login').then((m) => m.Login) },
   { path: 'signup', title: 'Create account | TerraQuantAI', loadComponent: () => import('./features/auth/signup').then((m) => m.Signup) },
