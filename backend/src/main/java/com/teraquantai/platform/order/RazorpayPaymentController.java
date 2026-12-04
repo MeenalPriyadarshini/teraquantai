@@ -36,7 +36,7 @@ public class RazorpayPaymentController {
             @Value("${app.payments.razorpay.key-secret:}") String keySecret,
             @Value("${app.payments.razorpay.webhook-secret:}") String webhookSecret,
             @Value("${app.payments.razorpay.base-url:https://api.razorpay.com}") String baseUrl,
-            @Value("${app.payments.razorpay.qr-expiry-minutes:8}") int expiryMinutes) {
+            @Value("${app.payments.razorpay.qr-expiry-minutes:15}") int expiryMinutes) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.keyId = keyId;
@@ -70,7 +70,7 @@ public class RazorpayPaymentController {
         if (amount <= 0) throw new IllegalArgumentException("Order amount must be greater than zero.");
         long closeBy = Instant.now().plusSeconds(expiryMinutes * 60L).getEpochSecond();
         Map<String,Object> request = Map.of(
-            "type", "upi",
+            "type", "upi_qr",
             "name", "TerraQuantAI",
             "usage", "single_use",
             "fixed_amount", true,
@@ -87,13 +87,13 @@ public class RazorpayPaymentController {
         String qrId = String.valueOf(response.get("id"));
         String imageUrl = response.get("image_url") == null ? null : String.valueOf(response.get("image_url"));
         String shortUrl = response.get("short_url") == null ? null : String.valueOf(response.get("short_url"));
+        long actualCloseBy = response.get("close_by") instanceof Number n ? n.longValue() : closeBy;
         jdbc.update("""
             insert into payment_attempts(order_id,provider_qr_code_id,status,amount_paise,qr_image_url,qr_short_url,expires_at)
-            values (?,'?'::text,'ACTIVE',?,?,?,to_timestamp(?))
-            """.replace("'?'::text", "?"),
-            orderId, qrId, amount, imageUrl, shortUrl, closeBy);
+            values (?,?,'ACTIVE',?,?,?,to_timestamp(?))
+            """, orderId, qrId, amount, imageUrl, shortUrl, actualCloseBy);
         return Map.of("qrCodeId", qrId, "imageUrl", imageUrl == null ? "" : imageUrl,
-            "shortUrl", shortUrl == null ? "" : shortUrl, "expiresAt", Instant.ofEpochSecond(closeBy).toString(),
+            "shortUrl", shortUrl == null ? "" : shortUrl, "expiresAt", Instant.ofEpochSecond(actualCloseBy).toString(),
             "amountPaise", amount);
     }
 
