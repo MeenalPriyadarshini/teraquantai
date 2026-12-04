@@ -26,6 +26,12 @@ import { apiErrorMessage } from '../../shared/utils/api-error';
           }
           <form class="mt-6 space-y-4" (ngSubmit)="submit()" #signupForm="ngForm">
             <div>
+              <label for="displayName" class="mb-1.5 block text-sm font-semibold text-ink-900">Full name</label>
+              <input id="displayName" name="displayName" type="text" autocomplete="name" required minlength="2" maxlength="120"
+                [(ngModel)]="displayName" class="w-full rounded-xl border border-brand-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+                placeholder="Your name" />
+            </div>
+            <div>
               <label for="email" class="mb-1.5 block text-sm font-semibold text-ink-900">Email address</label>
               <input id="email" name="email" type="email" autocomplete="email" required email
                 [(ngModel)]="email" class="w-full rounded-xl border border-brand-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
@@ -62,6 +68,7 @@ import { apiErrorMessage } from '../../shared/utils/api-error';
 })
 export class Signup {
   private readonly auth = inject(AuthService);
+  protected displayName = '';
   protected email = '';
   protected password = '';
   protected confirmPassword = '';
@@ -73,7 +80,7 @@ export class Signup {
     if (this.loading() || this.password !== this.confirmPassword) return;
     this.loading.set(true);
     this.error.set('');
-    this.auth.register(this.email, this.password).subscribe({
+    this.auth.register(this.displayName, this.email, this.password).subscribe({
       next: (response) => {
         this.loading.set(false);
         this.success.set(response.message || 'We sent a verification link to your email address. Open it to activate your account.');
