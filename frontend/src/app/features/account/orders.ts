@@ -76,13 +76,17 @@ export class Orders {
   }
 
   protected statusLabel(status: CustomerOrder['status']): string {
-    return ({
+    const labels: Record<CustomerOrder['status'], string> = {
       PENDING_PAYMENT: 'Awaiting payment',
       PAYMENT_UNDER_REVIEW: 'Payment under review',
       PAID: 'Paid',
       REJECTED: 'Payment rejected',
       CANCELLED: 'Cancelled',
-    })[status];
+      FAILED: 'Payment failed',
+      EXPIRED: 'Payment expired',
+      REFUNDED: 'Refunded',
+    };
+    return labels[status];
   }
 
   protected download(order: CustomerOrder): void {
