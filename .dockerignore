@@ -1,0 +1,28 @@
+# Git and local-only files
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and build output
+frontend/node_modules
+frontend/dist
+frontend/.angular
+frontend/coverage
+
+# Local backend build output and Gradle cache
+backend/build
+backend/.gradle
+backend/target
+
+# Local database and private uploads
+.docker-data
+.private-storage
+*.log
+
+# Editor and operating-system files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
