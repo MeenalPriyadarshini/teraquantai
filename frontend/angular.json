@@ -31,7 +31,7 @@
             "styles": ["src/styles.css"],
             "server": "src/main.server.ts",
             "outputMode": "server",
-            "security": { "allowedHosts": [] },
+            "security": { "allowedHosts": ["terraquantai.com", "www.terraquantai.com", "*.workers.dev"] },
             "ssr": {
               "entry": "src/server.cloudflare.ts",
               "platform": "neutral"
