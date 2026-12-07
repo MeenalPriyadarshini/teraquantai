@@ -141,13 +141,14 @@ public class RazorpayPaymentController {
             JsonNode payment = root.path("payload").path("payment").path("entity");
             String qrId = qr.path("id").asText("");
             String paymentId = payment.path("id").asText("");
+            String paymentQrId = payment.path("qr_code_id").asText("");
             long paidAmount = payment.path("amount").asLong(-1);
             String currency = payment.path("currency").asText("");
             boolean captured = payment.path("status").asText("").equals("captured")
                 && payment.path("captured").asBoolean(false);
             var rows = jdbc.queryForList(
                 "select id,order_id,amount_paise from payment_attempts where provider_qr_code_id=? for update", qrId);
-            if (!rows.isEmpty() && captured && !paymentId.isBlank() && "INR".equals(currency)) {
+            if (!rows.isEmpty() && captured && !paymentId.isBlank() && qrId.equals(paymentQrId) && "INR".equals(currency)) {
                 Map<String,Object> attempt = rows.get(0);
                 long expectedAmount = ((Number) attempt.get("amount_paise")).longValue();
                 UUID orderId = (UUID) attempt.get("order_id");
@@ -158,6 +159,13 @@ public class RazorpayPaymentController {
                         jdbc.update("update customer_orders set status='PAID',updated_at=now() where id=? and status in ('PENDING_PAYMENT','EXPIRED')", orderId);
                     }
                 }
+            }
+        } else if ("qr_code.closed".equals(event)) {
+            JsonNode qr = root.path("payload").path("qr_code").path("entity");
+            String qrId = qr.path("id").asText("");
+            if (!qrId.isBlank()) {
+                jdbc.update("update payment_attempts set status='EXPIRED',updated_at=now() "
+                    + "where provider_qr_code_id=? and status='ACTIVE'", qrId);
             }
         }
         jdbc.update("update payment_webhook_events set processed_at=now() where provider_event_id=?", eventId);
