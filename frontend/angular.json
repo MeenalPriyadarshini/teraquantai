@@ -14,7 +14,6 @@
         "@schematics/angular:component": { "skipTests": true },
         "@schematics/angular:directive": { "skipTests": true },
         "@schematics/angular:guard": { "skipTests": true },
-        "@schematics/angular:interceptor": { "skipTests": true },
         "@schematics/angular:pipe": { "skipTests": true },
         "@schematics/angular:resolver": { "skipTests": true },
         "@schematics/angular:service": { "skipTests": true }
@@ -33,7 +32,10 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": { "allowedHosts": [] },
-            "ssr": { "entry": "src/server.ts" }
+            "ssr": {
+              "entry": "src/server.cloudflare.ts",
+              "platform": "neutral"
+            }
           },
           "configurations": {
             "production": {
@@ -43,7 +45,13 @@
               ],
               "outputHashing": "all"
             },
-            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true },
+            "node": {
+              "ssr": {
+                "entry": "src/server.ts",
+                "platform": "node"
+              }
+            }
           },
           "defaultConfiguration": "production"
         },

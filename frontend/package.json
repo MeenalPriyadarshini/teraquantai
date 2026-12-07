@@ -5,9 +5,11 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:node": "ng build --configuration production,node",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:frontend": "node dist/frontend/server/server.mjs",
+    "serve:ssr:frontend": "npm run build:node && node dist/frontend/server/server.mjs",
+    "preview:cf": "npm run build && npx wrangler dev",
     "images": "node scripts/optimize-images.mjs"
   },
   "private": true,
