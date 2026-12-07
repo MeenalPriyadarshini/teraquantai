@@ -24,12 +24,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Make Gradle wrapper executable
-        working-directory: backend
-        run: chmod +x gradlew
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
       - name: Run backend tests and build
         working-directory: backend
-        run: ./gradlew test bootJar
+        run: gradle test bootJar
 
   frontend:
     name: Frontend production build
