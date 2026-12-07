@@ -12,12 +12,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
 
 @RestController
 @RequestMapping("/api/v1/orders")
 public class OrderController {
     private final JdbcTemplate jdbc;
-    public OrderController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final long maxTransactionPaise;
+
+    public OrderController(JdbcTemplate jdbc,
+            @Value("${app.payments.razorpay.max-transaction-paise:4000000}") long maxTransactionPaise) {
+        this.jdbc = jdbc;
+        this.maxTransactionPaise = maxTransactionPaise;
+    }
 
     public record CreateOrderRequest(@NotEmpty List<@NotNull UUID> productIds) {}
 
@@ -42,6 +49,10 @@ public class OrderController {
             Object price = product.get("price_paise");
             if (!(price instanceof Number)) throw new IllegalArgumentException("A report in your cart has no published price yet.");
             total = Math.addExact(total, ((Number) price).longValue());
+        }
+
+        if (total > maxTransactionPaise) {
+            throw new IllegalArgumentException("The order total exceeds the current per-transaction payment limit of ₹40,000. Please reduce the items in your cart.");
         }
 
         UUID orderId = UUID.randomUUID();
