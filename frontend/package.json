@@ -9,8 +9,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:frontend": "npm run build:node && node dist/frontend/server/server.mjs",
-    "preview:cf": "npm run build && npx wrangler dev",
-    "images": "node scripts/optimize-images.mjs"
+    "preview:cf": "npm run build && wrangler dev",
+    "images": "node scripts/optimize-images.mjs",
+    "deploy:cf": "npm run build && wrangler deploy"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -38,6 +39,7 @@
     "prettier": "^3.8.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.2"
+    "typescript": "~6.0.2",
+    "wrangler": "4.171.1"
   }
 }
