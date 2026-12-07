@@ -171,7 +171,7 @@ public class AdminController {
             "select coalesce(max(version_number),0)+1 from product_versions where product_id=?",
             Integer.class, productId);
         UUID userId = jdbc.queryForObject("select id from users where email=?", UUID.class, principal.getName());
-        String sha = sha256(storage.resolve(key));
+        String sha = sha256(file.getBytes());
         jdbc.update(
             "insert into product_versions(product_id,version_number,storage_key,file_format,original_filename,file_size_bytes,sha256,is_correction,change_summary,created_by) "
                 + "values (?,?,?,?,?,?,?,?,?,?)",
@@ -305,9 +305,9 @@ public class AdminController {
         return name.length() > 255 ? name.substring(name.length() - 255) : name;
     }
 
-    private String sha256(java.nio.file.Path path) throws IOException {
+    private String sha256(byte[] bytes) {
         try {
-            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(path));
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
             return java.util.HexFormat.of().formatHex(digest);
         } catch (java.security.NoSuchAlgorithmException ex) {
             throw new IllegalStateException("SHA-256 is unavailable.", ex);
