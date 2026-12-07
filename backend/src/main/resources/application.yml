@@ -48,8 +48,15 @@ app:
       api-key: ${RESEND_API_KEY:}
       base-url: ${RESEND_BASE_URL:https://api.resend.com}
   storage:
+    provider: ${FILE_STORAGE_PROVIDER:local}
     local-root: ${FILE_STORAGE_PATH:../.private-storage}
-    max-file-size-bytes: 52428800
+    max-file-size-bytes: ${FILE_STORAGE_MAX_BYTES:52428800}
+    r2:
+      endpoint: ${R2_ENDPOINT:}
+      bucket: ${R2_BUCKET:}
+      region: ${R2_REGION:auto}
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
   bootstrap-admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
@@ -62,6 +69,7 @@ app:
       webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
       base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
       mode: ${RAZORPAY_MODE:test}
+      max-transaction-paise: ${RAZORPAY_MAX_TRANSACTION_PAISE:4000000}
       # Razorpay QR API requires at least 15 minutes for close_by.
       qr-expiry-minutes: ${RAZORPAY_QR_EXPIRY_MINUTES:15}
 
