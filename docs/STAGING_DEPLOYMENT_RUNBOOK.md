@@ -5,7 +5,7 @@ This runbook describes the staged rollout. Keep Razorpay in **Test Mode** until 
 ## Stage A — code review and local validation
 
 1. Review the pull request before merging.
-2. Run backend tests/build from `backend` with `./gradlew test bootJar` (Windows: `gradlew.bat test bootJar`).
+2. Run backend tests/build from `backend` with `gradle test bootJar` (the repository currently uses the installed Gradle command and does not include a Gradle wrapper).
 3. Run frontend checks from `frontend` with `npm ci` and `npm run build`.
 4. Keep local storage as `FILE_STORAGE_PROVIDER=local`; no local secrets need to change.
 
