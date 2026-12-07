@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon } from '../../shared/ui/icon';
 import { Logo } from '../../shared/ui/logo';
@@ -16,11 +17,16 @@ export class Header {
   protected readonly cart = inject(CartService);
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
   protected readonly signingOut = signal(false);
   protected readonly accountMenuOpen = signal(false);
 
   constructor() {
-    this.auth.loadCurrentUser().subscribe({ error: () => undefined });
+    // Session cookies are browser-managed. Avoid calling the relative API URL
+    // while Angular is prerendering pages at build time or rendering on the server.
+    if (isPlatformBrowser(this.platformId)) {
+      this.auth.loadCurrentUser().subscribe({ error: () => undefined });
+    }
   }
 
   protected accountInitials(): string {
