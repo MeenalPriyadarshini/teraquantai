@@ -28,6 +28,7 @@ public class RazorpayPaymentController {
     private final String webhookSecret;
     private final int expiryMinutes;
     private final long maxTransactionPaise;
+    private final boolean credentialsConfigured;
 
     public RazorpayPaymentController(
             JdbcTemplate jdbc,
@@ -43,7 +44,8 @@ public class RazorpayPaymentController {
         this.keyId = keyId;
         this.webhookSecret = webhookSecret;
         this.expiryMinutes = Math.max(15, Math.min(expiryMinutes, 120));
-        this.maxTransactionPaise = maxTransactionPaise;
+        this.maxTransactionPaise = Math.min(maxTransactionPaise, 4_000_000L);
+        this.credentialsConfigured = keyId != null && !keyId.isBlank() && keySecret != null && !keySecret.isBlank();
         this.razorpay = RestClient.builder()
             .baseUrl(baseUrl + "/v1")
             .defaultHeaders(h -> h.setBasicAuth(keyId, keySecret))
@@ -163,8 +165,8 @@ public class RazorpayPaymentController {
     }
 
     private void requireConfigured() {
-        if (keyId == null || keyId.isBlank())
-            throw new IllegalStateException("RAZORPAY_KEY_ID is not configured in the backend environment.");
+        if (!credentialsConfigured)
+            throw new IllegalStateException("Razorpay API credentials are not fully configured in the backend environment.");
     }
 
     private String hmac(String body, String secret) throws Exception {
