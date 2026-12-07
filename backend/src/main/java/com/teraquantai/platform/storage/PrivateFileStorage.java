@@ -16,6 +16,7 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.core.sync.RequestBody;
 
@@ -109,6 +110,16 @@ public class PrivateFileStorage {
         } else {
             Files.deleteIfExists(resolve(storageKey));
         }
+    }
+
+    /** Reads a private object for an authenticated and authorized application download. */
+    public byte[] read(String storageKey) throws IOException {
+        validateKey(storageKey);
+        if ("r2".equals(provider)) {
+            return s3.getObjectAsBytes(GetObjectRequest.builder()
+                .bucket(bucket).key(storageKey).build()).asByteArray();
+        }
+        return Files.readAllBytes(resolve(storageKey));
     }
 
     /** Local-only path resolution retained for local maintenance; report delivery must use a private download service. */
