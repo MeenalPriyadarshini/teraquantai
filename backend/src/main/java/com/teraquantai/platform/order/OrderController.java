@@ -4,6 +4,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.security.Principal;
+import com.teraquantai.platform.storage.PrivateFileStorage;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,11 +24,14 @@ import org.springframework.beans.factory.annotation.Value;
 public class OrderController {
     private final JdbcTemplate jdbc;
     private final long maxTransactionPaise;
+    private final PrivateFileStorage storage;
 
     public OrderController(JdbcTemplate jdbc,
-            @Value("${app.payments.razorpay.max-transaction-paise:4000000}") long maxTransactionPaise) {
+            @Value("${app.payments.razorpay.max-transaction-paise:4000000}") long maxTransactionPaise,
+            PrivateFileStorage storage) {
         this.jdbc = jdbc;
-        this.maxTransactionPaise = maxTransactionPaise;
+        this.maxTransactionPaise = Math.min(maxTransactionPaise, 4_000_000L);
+        this.storage = storage;
     }
 
     public record CreateOrderRequest(@NotEmpty List<@NotNull UUID> productIds) {}
@@ -39,8 +47,10 @@ public class OrderController {
         List<Map<String,Object>> products = new ArrayList<>();
         for (UUID id : ids) {
             List<Map<String,Object>> found = jdbc.queryForList(
-                "select id,title,price_paise from products where id=? and status='PUBLISHED'", id);
+                "select p.id,p.title,p.price_paise,(select v.id from product_versions v where v.product_id=p.id order by v.version_number desc limit 1) as product_version_id from products p where p.id=? and p.status='PUBLISHED'", id);
             if (found.isEmpty()) throw new IllegalArgumentException("One or more reports are no longer available.");
+            if (found.get(0).get("product_version_id") == null)
+                throw new IllegalArgumentException("A report in your cart is not available for purchase yet.");
             products.add(found.get(0));
         }
 
@@ -60,8 +70,8 @@ public class OrderController {
         UUID userId = jdbc.queryForObject("select id from users where email=?", UUID.class, principal.getName());
         jdbc.update("insert into customer_orders(id,order_number,user_id,total_paise) values (?,?,?,?)", orderId, orderNumber, userId, total);
         for (Map<String,Object> product : products) {
-            jdbc.update("insert into order_items(order_id,product_id,product_title_snapshot,unit_price_paise) values (?,?,?,?)",
-                orderId, product.get("id"), product.get("title"), ((Number)product.get("price_paise")).longValue());
+            jdbc.update("insert into order_items(order_id,product_id,product_title_snapshot,unit_price_paise,product_version_id) values (?,?,?,?,?)",
+                orderId, product.get("id"), product.get("title"), ((Number)product.get("price_paise")).longValue(), product.get("product_version_id"));
         }
         return getOrder(orderId, userId);
     }
@@ -88,6 +98,35 @@ public class OrderController {
     public Map<String,Object> one(@PathVariable UUID orderId, Principal principal) {
         UUID userId = jdbc.queryForObject("select id from users where email=?", UUID.class, principal.getName());
         return getOrder(orderId, userId);
+    }
+
+
+    @GetMapping("/me/{orderId}/items/{itemId}/download")
+    public ResponseEntity<byte[]> download(@PathVariable UUID orderId, @PathVariable UUID itemId,
+            Principal principal, HttpServletRequest request) throws java.io.IOException {
+        UUID userId = jdbc.queryForObject("select id from users where email=?", UUID.class, principal.getName());
+        Map<String,Object> file = jdbc.queryForMap("""
+            select v.storage_key, v.original_filename, v.file_format
+            from customer_orders o
+            join order_items oi on oi.order_id=o.id
+            join product_versions v on v.id=oi.product_version_id
+            where o.id=? and o.user_id=? and o.status='PAID' and oi.id=?
+            """, orderId, userId, itemId);
+        String key = String.valueOf(file.get("storage_key"));
+        byte[] bytes = storage.read(key);
+        String filename = String.valueOf(file.get("original_filename"))
+            .replaceAll("[\\\\/\\r\\n\\t\\\"]", "_");
+        MediaType type = "PDF".equals(file.get("file_format"))
+            ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM;
+        jdbc.update("insert into download_logs(user_id,order_item_id,ip_address) values (?,?,cast(? as inet))",
+            userId, itemId, request.getRemoteAddr());
+        return ResponseEntity.ok()
+            .contentType(type)
+            .contentLength(bytes.length)
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+            .header(HttpHeaders.CACHE_CONTROL, "private, no-store, max-age=0")
+            .header("X-Content-Type-Options", "nosniff")
+            .body(bytes);
     }
 
     private Map<String,Object> getOrder(UUID orderId, UUID userId) {
