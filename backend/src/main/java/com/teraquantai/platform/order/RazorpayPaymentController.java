@@ -11,7 +11,6 @@ import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
@@ -28,6 +27,7 @@ public class RazorpayPaymentController {
     private final String keyId;
     private final String webhookSecret;
     private final int expiryMinutes;
+    private final long maxTransactionPaise;
 
     public RazorpayPaymentController(
             JdbcTemplate jdbc,
@@ -36,12 +36,14 @@ public class RazorpayPaymentController {
             @Value("${app.payments.razorpay.key-secret:}") String keySecret,
             @Value("${app.payments.razorpay.webhook-secret:}") String webhookSecret,
             @Value("${app.payments.razorpay.base-url:https://api.razorpay.com}") String baseUrl,
-            @Value("${app.payments.razorpay.qr-expiry-minutes:15}") int expiryMinutes) {
+            @Value("${app.payments.razorpay.qr-expiry-minutes:15}") int expiryMinutes,
+            @Value("${app.payments.razorpay.max-transaction-paise:4000000}") long maxTransactionPaise) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.keyId = keyId;
         this.webhookSecret = webhookSecret;
-        this.expiryMinutes = Math.max(2, Math.min(expiryMinutes, 120));
+        this.expiryMinutes = Math.max(15, Math.min(expiryMinutes, 120));
+        this.maxTransactionPaise = maxTransactionPaise;
         this.razorpay = RestClient.builder()
             .baseUrl(baseUrl + "/v1")
             .defaultHeaders(h -> h.setBasicAuth(keyId, keySecret))
@@ -69,6 +71,9 @@ public class RazorpayPaymentController {
 
         long amount = ((Number) order.get("total_paise")).longValue();
         if (amount <= 0) throw new IllegalArgumentException("Order amount must be greater than zero.");
+        if (amount > maxTransactionPaise) {
+            throw new IllegalArgumentException("This order exceeds the configured Razorpay per-transaction limit of ₹40,000.");
+        }
         long closeBy = Instant.now().plusSeconds(expiryMinutes * 60L).getEpochSecond();
         Map<String,Object> request = Map.of(
             "type", "upi_qr",
