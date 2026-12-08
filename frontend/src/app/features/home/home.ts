@@ -20,13 +20,13 @@ export class Home {
   protected readonly products = toSignal(this.catalog.getProducts({ size: 100 }), { initialValue: [] });
 
   protected readonly steps = [
-    { n: '1', title: 'Explore', text: 'Browse solutions by market or industry.' },
+    { n: '1', title: 'Explore', text: 'Browse reports by market or industry.' },
     { n: '2', title: 'Choose', text: 'Review what is included, the coverage period and the price.' },
     { n: '3', title: 'Access', text: 'Get your report securely from your account.' },
   ];
 
   protected readonly benefits = [
-    { icon: 'bolt', title: 'AI-Powered Analytics', text: 'Advanced analysis behind every solution.' },
+    { icon: 'bolt', title: 'AI-Powered Analytics', text: 'Advanced analysis behind every report.' },
     { icon: 'target', title: 'Data-Driven Insights', text: 'Clear views of where a market may be heading.' },
     { icon: 'shield', title: 'Secure Checkout', text: 'Protected payments and private report access.' },
     { icon: 'gauge', title: 'Built for Real Decisions', text: 'Ready-to-use reports. No technical skills needed.' },
@@ -35,6 +35,6 @@ export class Home {
   protected readonly bars = [18, 30, 24, 40, 52, 46, 64, 78, 92];
 
   constructor() {
-    inject(SeoService).set(null, 'Explore specialized AI-powered forecasting and intelligence solutions for agriculture, energy, markets and industry.');
+    inject(SeoService).set(null, 'Explore specialized AI-powered forecasting and intelligence reports for agriculture, energy, markets and industry.');
   }
 }
