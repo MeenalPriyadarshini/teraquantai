@@ -32,7 +32,7 @@ import { ProductImage } from './product-image';
             @if (product().frequency) { <div class="flex items-center gap-2"><app-icon name="clock" class="size-4 text-brand-600" /><dd>{{ product().frequency }}</dd></div> }
           </dl>
           <div class="mt-auto flex items-center justify-between pt-5">
-            <span class="text-sm font-semibold text-ink-900">{{ product().pricePaise | inr }}</span>
+            <span class="text-sm font-semibold" [class.text-emerald-700]="product().pricePaise === 0" [class.text-ink-900]="product().pricePaise !== 0">{{ product().pricePaise === 0 ? 'Free' : (product().pricePaise | inr) }}</span>
             <a [routerLink]="['/solutions', product().slug]" class="btn-primary px-4! py-2!">
               View details <app-icon name="arrow-right" class="size-4" />
             </a>
