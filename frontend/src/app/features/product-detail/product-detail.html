@@ -21,21 +21,39 @@
           @if (p.market) { <div class="flex items-start gap-2.5"><app-icon name="pin" class="mt-0.5 size-5 text-brand-600" /><dd class="text-sm font-medium text-ink-900">{{ p.market }}</dd></div> }
         </dl>
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-brand-100 pt-6">
-          <div>
-            <p class="text-2xl font-extrabold text-ink-900">{{ p.pricePaise | inr }}</p>
-            <p class="text-xs text-ink-500">One-time purchase · INR</p>
-          </div>
-          @if (p.status !== 'published') {
-            <button type="button" class="btn-primary cursor-not-allowed opacity-50" disabled>Not available</button>
-          } @else if (inCart()) {
-            <a routerLink="/cart" class="btn-outline"><app-icon name="check" class="size-4" /> Added · View cart</a>
+          @if (p.pricePaise === 0) {
+            <div>
+              <p class="text-2xl font-extrabold text-emerald-700">Free</p>
+              <p class="text-xs text-ink-500">No payment or checkout required</p>
+            </div>
+            @if (p.format === 'PDF') {
+              <div class="flex flex-wrap gap-2">
+                <a class="btn-outline" [href]="reportUrl(p.slug)" target="_blank" rel="noopener noreferrer">
+                  <app-icon name="eye" class="size-4" /> View PDF
+                </a>
+                <a class="btn-primary" [href]="reportUrl(p.slug, true)">
+                  <app-icon name="download" class="size-4" /> Download PDF
+                </a>
+              </div>
+            } @else {
+              <span class="text-sm text-ink-500">Free downloads are currently available for PDF reports.</span>
+            }
           } @else {
-            <button type="button" class="btn-primary" (click)="addToCart(p)"><app-icon name="cart" class="size-4" /> {{ auth.isAuthenticated() ? 'Add to Cart' : 'Sign in to add' }}</button>
+            <div>
+              <p class="text-2xl font-extrabold text-ink-900">{{ p.pricePaise | inr }}</p>
+              <p class="text-xs text-ink-500">One-time purchase · INR</p>
+            </div>
+            @if (p.status !== 'published') {
+              <button type="button" class="btn-primary cursor-not-allowed opacity-50" disabled>Not available</button>
+            } @else if (p.pricePaise == null) {
+              <button type="button" class="btn-primary cursor-not-allowed opacity-50" disabled>Coming soon</button>
+            } @else if (inCart()) {
+              <a routerLink="/cart" class="btn-outline"><app-icon name="check" class="size-4" /> Added · View cart</a>
+            } @else {
+              <button type="button" class="btn-primary" (click)="addToCart(p)"><app-icon name="cart" class="size-4" /> {{ auth.isAuthenticated() ? 'Add to Cart' : 'Sign in to add' }}</button>
+            }
           }
         </div>
-        @if (p.pricePaise == null) {
-          <p class="mt-3 text-xs text-ink-500">This sample listing has no selling price yet. It cannot be purchased until the administrator sets a price.</p>
-        }
       </div>
     </div>
     @if (p.details; as d) {
@@ -58,7 +76,7 @@
         }
       </div>
     }
-    <p class="mt-8 flex items-start gap-2 rounded-2xl bg-white/70 p-4 text-xs text-ink-500 ring-1 ring-brand-100"><app-icon name="info" class="mt-0.5 size-4 shrink-0 text-brand-600" />Forecasts and insights are estimates based on available information and are not guaranteed outcomes.</p>
+    <p class="mt-8 flex items-start gap-2 rounded-2xl bg-amber-50 p-4 text-xs leading-relaxed text-amber-950 ring-1 ring-amber-200"><app-icon name="info" class="mt-0.5 size-4 shrink-0 text-amber-700" />This report is generated for informational and analytical purposes only, not for trading or investment decisions. Forecasts are estimates, not trading signals or guarantees. Any trading or business decision made using this report is your responsibility. To the extent permitted by law, TerraQuantAI is not responsible for losses arising from reliance on this report.</p>
   } @else {
     <div class="mx-auto max-w-md py-20 text-center"><h1 class="text-2xl font-bold">Solution not found</h1><p class="mt-2 text-ink-500">This solution may have moved or is not available yet.</p><a routerLink="/solutions" class="btn-primary mt-6">Browse solutions</a></div>
   }
