@@ -1,13 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-type ContentSection = { heading: string; paragraphs: string[]; bullets?: string[] };
-
-/**
- * Informational and policy pages. These are general website terms and should
- * be reviewed for the operating company's jurisdiction and actual practices
- * before being treated as final legal advice.
- */
+/** Concise informational and policy pages; review against actual practices and applicable law. */
 @Component({
   selector: 'app-placeholder',
   imports: [RouterLink],
@@ -17,101 +11,116 @@ type ContentSection = { heading: string; paragraphs: string[]; bullets?: string[
         <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">TerraQuantAI</p>
         <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">{{ title }}</h1>
         @if (pageKey !== 'contact') {
-          <p class="mt-3 text-sm text-ink-500">General information about our platform, services and policies.</p>
+          <p class="mt-3 text-sm text-ink-500">Clear information about the platform and its policies.</p>
         }
       </header>
 
       @if (pageKey === 'contact') {
-        <!-- Intentionally left empty until the company supplies official contact details. -->
+        <article class="mx-auto mt-8 max-w-3xl rounded-2xl border border-brand-100 bg-white p-6 sm:p-8">
+          <h2 class="text-lg font-bold text-ink-900">Email</h2>
+          <a class="mt-2 inline-block text-brand-800 underline underline-offset-4" href="mailto:terraquantai@gamil.com">terraquantai@gamil.com</a>
+        </article>
       } @else {
-        <article class="prose-content mx-auto mt-9 max-w-3xl rounded-2xl border border-brand-100 bg-white/85 p-6 shadow-soft sm:p-9">
+        <article class="mx-auto mt-8 max-w-3xl space-y-7 rounded-2xl border border-brand-100 bg-white/85 p-6 shadow-soft sm:p-8">
           @if (pageKey === 'about') {
-            <h2>About TerraQuantAI</h2>
-            <p>TerraQuantAI is a digital platform for discovering and accessing data-informed reports, forecasts and market intelligence across areas such as agriculture, energy, commodities and other industries.</p>
-            <p>Our aim is to make specialized analytical outputs easier to discover and use. Customers can review the information provided for each offering, purchase available reports and access eligible deliverables through their accounts.</p>
-            <h2>Our approach</h2>
-            <p>We focus on presenting analytical outputs in a clear and practical format. Each product may have its own subject, methodology, coverage period, publication date and limitations. Customers should review the product description before purchasing.</p>
-            <h2>Using the platform</h2>
-            <p>Platform features and available products may change over time. We work to keep information useful and current, but do not promise that every feature or product will always be available.</p>
+            <section><h2>What we do</h2><ul>
+              <li>TerraQuantAI provides digital reports, forecasts and market intelligence.</li>
+              <li>Coverage includes agriculture, energy, commodities and industry.</li>
+              <li>Each listing explains its subject, market and coverage period.</li>
+            </ul></section>
+            <section><h2>Our approach</h2><ul>
+              <li>Present analytical outputs in a clear, practical format.</li>
+              <li>Make available reports easy to browse and access.</li>
+              <li>Expand the catalogue as new reports become available.</li>
+            </ul></section>
+            <section><h2>What we provide</h2><ul>
+              <li>Reports and analytical deliverables—not ownership of AI models or source code.</li>
+              <li>Product-specific details and limitations on each report page.</li>
+            </ul></section>
           } @else if (pageKey === 'resources') {
-            <h2>Resources and insights</h2>
-            <p>This section is intended to provide general information that helps visitors understand market intelligence, forecasts and the reports available through TerraQuantAI.</p>
-            <h2>Using analytical information</h2>
-            <p>Reports should be considered alongside other relevant information, current market conditions and the reader's own assessment. Historical observations and model outputs do not guarantee future results.</p>
-            <h2>Product information</h2>
-            <p>For details about a particular report, including its scope, coverage period, format and price, refer to that product's listing before placing an order.</p>
+            <section><h2>Resources and insights</h2><ul>
+              <li>Explore information about forecasts, commodities and market intelligence.</li>
+              <li>Use report descriptions to understand scope, format and coverage.</li>
+              <li>Consider analytical outputs alongside other relevant information.</li>
+            </ul></section>
           } @else if (pageKey === 'resources/faqs') {
-            <h2>What does TerraQuantAI offer?</h2>
-            <p>TerraQuantAI provides access to analytical reports, forecasts and market intelligence products. The exact content and format are described on each product page.</p>
-            <h2>Am I purchasing an AI model?</h2>
-            <p>No. A product listing represents the report or other deliverable described on that page, not ownership of the underlying model, source code or data infrastructure.</p>
-            <h2>How do I access a purchased report?</h2>
-            <p>Where digital delivery is available, eligible purchases can be accessed through the account and order features described on the platform.</p>
-            <h2>Are forecasts guaranteed?</h2>
-            <p>No. Forecasts and analytical outputs are estimates based on assumptions, models and available information. Actual outcomes may differ.</p>
-            <h2>Where can I find pricing and coverage details?</h2>
-            <p>Review the individual product listing. It should provide the applicable price, subject, coverage period and deliverable details.</p>
+            <section><h2>What does TerraQuantAI offer?</h2><ul><li>Digital reports, forecasts and market intelligence described on each product page.</li></ul></section>
+            <section><h2>Am I purchasing an AI model?</h2><ul><li>No. You receive the listed report or deliverable—not the underlying model, source code or infrastructure.</li></ul></section>
+            <section><h2>Can I access reports for free?</h2><ul><li>Reports marked Free can be viewed and downloaded from their product pages. Other products may have a price.</li></ul></section>
+            <section><h2>Are forecasts guaranteed?</h2><ul><li>No. Forecasts are estimates. Actual market conditions and outcomes may differ.</li></ul></section>
+            <section><h2>Where can I find report details?</h2><ul><li>Open a product page to see its description, coverage period, format and availability.</li></ul></section>
           } @else if (pageKey === 'privacy') {
-            <p class="text-sm text-ink-500">General privacy information. The final policy should be reviewed against the company's actual data practices and applicable law.</p>
-            <h2>Information we may collect</h2>
-            <p>Depending on how you use the platform, information may include account details such as your name and email address, order and transaction records, support communications, and technical information required to operate and secure the service.</p>
-            <h2>How information may be used</h2>
-            <ul><li>To create and manage accounts and authenticate users.</li><li>To process orders, payments and access to purchased deliverables.</li><li>To provide service-related messages, including account and transaction notices.</li><li>To maintain platform security, prevent misuse and troubleshoot issues.</li><li>To improve the platform and meet applicable legal obligations.</li></ul>
-            <h2>Sharing and service providers</h2>
-            <p>Information may be processed by service providers that support hosting, database operations, email delivery, payment processing and file storage. Such providers should receive only the information needed to perform their services and should handle it under applicable contractual and legal requirements.</p>
-            <h2>Retention and security</h2>
-            <p>Information should be retained only for as long as reasonably necessary for the purposes described above, including legal, accounting and security needs. Reasonable technical and organizational safeguards are used, but no internet transmission or storage system can be guaranteed to be completely secure.</p>
-            <h2>Your choices and rights</h2>
-            <p>Depending on your location, you may have rights to request access, correction or deletion of personal information, or to object to certain processing. Applicable rights and procedures depend on local law.</p>
-            <h2>Changes to this policy</h2>
-            <p>This policy may be updated as the platform and its practices evolve. The updated version will be published on this page.</p>
+            <section><h2>Information we collect</h2><ul>
+              <li>Account details such as name and email address.</li><li>Order, payment and report-access records when applicable.</li>
+              <li>Technical information needed to operate and secure the platform.</li>
+            </ul></section>
+            <section><h2>How information is used</h2><ul>
+              <li>Create and manage accounts.</li><li>Provide report access and process transactions.</li>
+              <li>Send essential account and service messages.</li><li>Maintain security, prevent misuse and improve the service.</li>
+            </ul></section>
+            <section><h2>Service providers</h2><ul><li>Hosting, database, email, payment and file-storage providers may process information needed to deliver their services.</li></ul></section>
+            <section><h2>Retention and security</h2><ul>
+              <li>Information is retained as needed for service, legal and security purposes.</li>
+              <li>Reasonable safeguards are used, but no online system can be guaranteed completely secure.</li>
+            </ul></section>
+            <section><h2>Your choices</h2><ul><li>Depending on applicable law, you may request access, correction or deletion of personal information.</li></ul></section>
           } @else if (pageKey === 'terms') {
-            <p class="text-sm text-ink-500">These general terms describe basic rules for using the platform. They should be reviewed and adapted for the operating company and applicable jurisdiction before launch.</p>
-            <h2>Acceptance and eligibility</h2>
-            <p>By accessing or using TerraQuantAI, you agree to these terms and any policies referenced on the platform. You must be legally capable of entering into a binding agreement to make purchases or create an account.</p>
-            <h2>Accounts and security</h2>
-            <p>You are responsible for providing accurate account information, keeping your sign-in credentials confidential and promptly notifying the platform of suspected unauthorized use. You are responsible for activity carried out through your account, subject to applicable law.</p>
-            <h2>Products and orders</h2>
-            <p>Product pages describe the available report or digital deliverable, including its subject, scope, coverage period and price. An order is subject to successful completion of the checkout and payment process and any confirmation shown by the platform.</p>
-            <h2>Digital deliverables and permitted use</h2>
-            <p>Unless a product page or separate written agreement says otherwise, purchased reports are licensed for the purchaser's own internal, personal or business use. You must not resell, redistribute, publicly publish or commercially exploit a deliverable as a standalone product without prior written permission.</p>
-            <h2>Acceptable use</h2>
-            <p>You must not misuse the platform, attempt unauthorized access, interfere with its operation, upload malicious code, misrepresent your identity or use the service in violation of applicable law.</p>
-            <h2>Intellectual property</h2>
-            <p>The platform, its branding, software, design and underlying materials are protected by applicable intellectual-property laws. A purchase grants only the rights expressly stated for the purchased deliverable; it does not transfer ownership of the platform, models, source code or underlying systems.</p>
-            <h2>Availability and changes</h2>
-            <p>We may update, suspend or discontinue features or products. We will make reasonable efforts to maintain access, but uninterrupted availability cannot be guaranteed.</p>
-            <h2>Disclaimers and liability</h2>
-            <p>To the extent permitted by law, the platform and its analytical outputs are provided without a guarantee of uninterrupted service, accuracy or suitability for a particular decision. Nothing in these terms excludes rights or liabilities that cannot lawfully be excluded.</p>
-            <h2>Changes and governing law</h2>
-            <p>These terms may be updated from time to time. The governing law, dispute-resolution process and any mandatory consumer protections must be determined by the operating company and applicable jurisdiction.</p>
+            <section><h2>Using the platform</h2><ul>
+              <li>Use TerraQuantAI lawfully and provide accurate account information.</li>
+              <li>Keep your login credentials secure and report suspected unauthorized access.</li>
+            </ul></section>
+            <section><h2>Reports and access</h2><ul>
+              <li>Product pages describe each report, its scope, format and availability.</li>
+              <li>Reports marked Free may be accessed without payment; paid products require the displayed payment process.</li>
+              <li>Access is subject to the product's availability and these terms.</li>
+            </ul></section>
+            <section><h2>Permitted use</h2><ul>
+              <li>Reports are for your own personal or internal business reference.</li>
+              <li>Do not resell, redistribute or publicly publish reports without written permission.</li>
+              <li>A report download does not transfer ownership of the platform, models or source code.</li>
+            </ul></section>
+            <section><h2>Platform availability</h2><ul><li>Features and reports may change or become unavailable. Continuous access is not guaranteed.</li></ul></section>
+            <section><h2>Liability and legal rights</h2><ul>
+              <li>Reports are informational and are not trading or investment instructions.</li>
+              <li>To the extent permitted by law, TerraQuantAI is not responsible for losses arising from decisions made using report content.</li>
+              <li>Nothing here limits rights or liabilities that cannot legally be excluded.</li>
+            </ul></section>
           } @else if (pageKey === 'refund-policy') {
-            <p class="text-sm text-ink-500">This is a general policy outline for digital reports. The final policy must be checked against applicable consumer-protection and e-commerce laws.</p>
-            <h2>Digital products</h2>
-            <p>Products offered through TerraQuantAI may be digital reports or other electronic deliverables. Please review the product description, coverage period, format and price carefully before placing an order.</p>
-            <h2>When to contact us</h2>
-            <p>If you are charged more than once, cannot access a confirmed purchase, receive a file that is damaged or materially different from the product description, or believe a payment was processed incorrectly, raise the issue through the support channel made available by the company.</p>
-            <h2>Review of requests</h2>
-            <p>Requests will be reviewed using the order and payment information available. Where a refund or other remedy is required by applicable law, it will be provided in accordance with that law. Any voluntary refund conditions will be displayed with the relevant product or checkout information.</p>
-            <h2>Processing time</h2>
-            <p>Where a refund is approved, the time for the funds to appear may depend on the payment provider and the customer's bank or payment method.</p>
+            <section><h2>Free reports</h2><ul><li>No payment is collected for reports explicitly marked Free.</li></ul></section>
+            <section><h2>Paid digital products</h2><ul>
+              <li>Check the report description, coverage, format and price before payment.</li>
+              <li>If a payment is duplicated, a confirmed report cannot be accessed, or a delivered file is damaged, contact the company through its published contact channel.</li>
+            </ul></section>
+            <section><h2>Refund requests</h2><ul>
+              <li>Requests are assessed using available order and payment details.</li>
+              <li>Refunds or remedies required by applicable law will be provided in accordance with that law.</li>
+              <li>Approved refunds may take additional time to appear, depending on the payment provider and bank.</li>
+            </ul></section>
           } @else if (pageKey === 'disclaimer') {
-            <h2>Informational purposes only</h2>
-            <p>Content, reports, forecasts, estimates and other analytical outputs available through TerraQuantAI are provided for general informational purposes. They are not a promise, guarantee or certainty of future outcomes.</p>
-            <h2>No professional advice</h2>
-            <p>Platform content does not constitute financial, investment, legal, tax, agricultural, engineering or other professional advice. You should make your own assessment and seek qualified independent advice where appropriate before making consequential decisions.</p>
-            <h2>Forecasts and limitations</h2>
-            <p>Forecasts and model-generated outputs depend on data availability, assumptions, methodologies and conditions that may change. Data may be incomplete, delayed, revised or inaccurate. Actual market conditions and outcomes may differ materially from estimates.</p>
-            <h2>No guarantee of accuracy or completeness</h2>
-            <p>Reasonable efforts may be made to prepare useful reports, but no representation or warranty is made that every item of information is accurate, complete, current or suitable for every purpose, except where such a representation cannot be excluded by law.</p>
-            <h2>Third-party information</h2>
-            <p>Some information may originate from third-party sources. TerraQuantAI does not necessarily control or independently verify all third-party information and is not responsible for external websites or services.</p>
-            <h2>Independent decisions</h2>
-            <p>You are responsible for evaluating information in light of your own circumstances and for decisions or actions you take based on platform content. Past performance or historical patterns do not guarantee future results.</p>
+            <section><h2>Informational use only</h2><ul>
+              <li>Reports, forecasts and analytical outputs are provided for general information.</li>
+              <li>They are not financial, investment, trading, legal, tax or other professional advice.</li>
+            </ul></section>
+            <section><h2>Not intended for trading</h2><ul>
+              <li>Reports are generated for informational and analytical purposes—not for executing or directing trades.</li>
+              <li>Do not treat forecasts, scenarios or estimates as buy/sell signals or guaranteed outcomes.</li>
+              <li>Make independent decisions and seek qualified advice where appropriate.</li>
+            </ul></section>
+            <section><h2>Market risk and responsibility</h2><ul>
+              <li>Markets are uncertain. Actual prices and conditions may differ from report estimates.</li>
+              <li>Any trading, investment or business decision is made at your own risk.</li>
+              <li>To the extent permitted by applicable law, TerraQuantAI is not liable for losses arising from decisions or trades made using or relying on report content.</li>
+            </ul></section>
+            <section><h2>Data and forecast limitations</h2><ul>
+              <li>Outputs depend on available data, assumptions and methodologies.</li>
+              <li>Information may be incomplete, delayed, revised or inaccurate.</li>
+              <li>No guarantee is made as to accuracy, completeness or suitability for a particular purpose.</li>
+            </ul></section>
+            <section><h2>Third-party information</h2><ul><li>Some information may come from external sources that TerraQuantAI does not control or independently verify.</li></ul></section>
           } @else {
-            <p>This page is being prepared. Please explore the available solutions or return to the home page.</p>
+            <section><h2>Information</h2><ul><li>This page is being prepared. Return to the home page to explore available reports.</li></ul></section>
           }
-          <p class="mt-8 border-t border-brand-100 pt-4 text-xs text-ink-500">Last updated: 8 December 2026. These general informational templates are not a substitute for legal review.</p>
+          <p class="border-t border-brand-100 pt-4 text-xs text-ink-500">Last updated: 8 December 2026. These general policy summaries should be reviewed for the company's actual practices and applicable law.</p>
         </article>
       }
 
