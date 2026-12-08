@@ -1,6 +1,6 @@
 <div class="container-page py-8">
-  <a routerLink="/solutions" class="inline-flex items-center gap-2 text-sm font-medium text-ink-700 hover:text-brand-700">
-    <app-icon name="arrow-left" class="size-4" /> Back to Solutions
+  <a routerLink="/reports" class="inline-flex items-center gap-2 text-sm font-medium text-ink-700 hover:text-brand-700">
+    <app-icon name="arrow-left" class="size-4" /> Back to Reports
   </a>
 
   @if (res.isLoading()) {
@@ -58,7 +58,7 @@
       </div>
     </div>
     @if (p.details; as d) {
-      <div role="tablist" aria-label="Solution details" class="mt-12 inline-flex max-w-full flex-wrap gap-1 rounded-full bg-white/80 p-1 ring-1 ring-brand-100">
+      <div role="tablist" aria-label="Report details" class="mt-12 inline-flex max-w-full flex-wrap gap-1 rounded-full bg-white/80 p-1 ring-1 ring-brand-100">
         @for (t of tabs; track t.id) {
           <button type="button" role="tab" [id]="'tab-' + t.id" [attr.aria-selected]="tab() === t.id" [attr.aria-controls]="'panel-' + t.id" [attr.tabindex]="tab() === t.id ? 0 : -1" (click)="tab.set(t.id)" (keydown)="onTabKey($event)" class="rounded-full px-5 py-2 text-sm font-semibold transition" [class]="tab() === t.id ? 'bg-brand-800 text-white' : 'text-ink-700 hover:bg-brand-50'">{{ t.label }}</button>
         }
@@ -67,7 +67,7 @@
         @switch (tab()) {
           @case ('overview') {
             <div class="grid gap-6 lg:grid-cols-3">
-              <div class="card p-6 lg:col-span-2 sm:p-8"><h2 class="text-xl font-bold">About This Solution</h2><p class="mt-3 leading-relaxed">{{ d.about }}</p><ul class="mt-5 space-y-3">@for (h of d.highlights; track h) { <li class="flex items-center gap-3 text-sm font-medium text-ink-900"><span class="grid size-6 place-items-center rounded-full bg-brand-100 text-brand-700"><app-icon name="check" class="size-3.5" /></span>{{ h }}</li> }</ul></div>
+              <div class="card p-6 lg:col-span-2 sm:p-8"><h2 class="text-xl font-bold">About This Report</h2><p class="mt-3 leading-relaxed">{{ d.about }}</p><ul class="mt-5 space-y-3">@for (h of d.highlights; track h) { <li class="flex items-center gap-3 text-sm font-medium text-ink-900"><span class="grid size-6 place-items-center rounded-full bg-brand-100 text-brand-700"><app-icon name="check" class="size-3.5" /></span>{{ h }}</li> }</ul></div>
               <aside class="rounded-card bg-brand-50 p-6 ring-1 ring-brand-100 sm:p-8"><h2 class="text-xl font-bold">Perfect For</h2><ul class="mt-4 space-y-3">@for (x of d.perfectFor; track x) { <li class="flex items-center gap-3 text-sm font-medium text-ink-900"><span class="grid size-6 place-items-center rounded-full bg-white text-brand-700"><app-icon name="check" class="size-3.5" /></span>{{ x }}</li> }</ul></aside>
             </div>
           }
@@ -79,6 +79,6 @@
     }
     <p class="mt-8 flex items-start gap-2 rounded-2xl bg-amber-50 p-4 text-xs leading-relaxed text-amber-950 ring-1 ring-amber-200"><app-icon name="info" class="mt-0.5 size-4 shrink-0 text-amber-700" />This report is generated for informational and analytical purposes only, not for trading or investment decisions. Forecasts are estimates, not trading signals or guarantees. Any trading or business decision made using this report is your responsibility. To the extent permitted by law, TerraQuantAI is not responsible for losses arising from reliance on this report.</p>
   } @else {
-    <div class="mx-auto max-w-md py-20 text-center"><h1 class="text-2xl font-bold">Solution not found</h1><p class="mt-2 text-ink-500">This solution may have moved or is not available yet.</p><a routerLink="/solutions" class="btn-primary mt-6">Browse solutions</a></div>
+    <div class="mx-auto max-w-md py-20 text-center"><h1 class="text-2xl font-bold">Report not found</h1><p class="mt-2 text-ink-500">This report may have moved or is not available yet.</p><a routerLink="/reports" class="btn-primary mt-6">Browse reports</a></div>
   }
 </div>
