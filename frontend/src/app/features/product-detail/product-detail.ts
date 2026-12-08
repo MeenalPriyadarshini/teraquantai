@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CatalogService } from '../../core/services/catalog.service';
+import { API_CONFIG } from '../../core/config/api.config';
 import { SeoService } from '../../core/services/seo.service';
 import { ProductImage } from '../../shared/components/product-image';
 import { InrPipe } from '../../shared/pipes/inr.pipe';
@@ -26,6 +27,11 @@ export class ProductDetail {
   protected readonly cart = inject(CartService);
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  protected reportUrl(slug: string, download = false): string {
+    const base = `${API_CONFIG.baseUrl}/catalog/products/${encodeURIComponent(slug)}/report`;
+    return download ? `${base}?download=true` : base;
+  }
 
   protected addToCart(product: import('../../shared/models/catalog.models').Product): void {
     if (!this.auth.isAuthenticated()) {
