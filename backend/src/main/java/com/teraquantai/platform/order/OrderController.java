@@ -51,6 +51,9 @@ public class OrderController {
             if (found.isEmpty()) throw new IllegalArgumentException("One or more reports are no longer available.");
             if (found.get(0).get("product_version_id") == null)
                 throw new IllegalArgumentException("A report in your cart is not available for purchase yet.");
+            Object listedPrice = found.get(0).get("price_paise");
+            if (listedPrice instanceof Number amount && amount.longValue() == 0)
+                throw new IllegalArgumentException("Free reports are accessed directly from their product page and cannot be checked out.");
             products.add(found.get(0));
         }
 
