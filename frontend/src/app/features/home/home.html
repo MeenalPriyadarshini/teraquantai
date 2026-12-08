@@ -17,7 +17,7 @@
         Explore specialized AI-powered forecasting and insights for agriculture, energy, markets and beyond.
       </p>
       <div class="mt-4 flex flex-wrap gap-3">
-        <a routerLink="/solutions" class="btn-primary">Explore Solutions <app-icon name="arrow-right" class="size-4" /></a>
+        <a routerLink="/reports" class="btn-primary">Browse Reports <app-icon name="arrow-right" class="size-4" /></a>
         <a routerLink="/about" class="btn-outline">
           <span class="grid size-5 place-items-center rounded-full bg-brand-800 text-white"><app-icon name="play" class="size-3" /></span>
           Learn More
@@ -32,11 +32,11 @@
   <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
     <div>
       <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Explore the catalogue</p>
-      <h2 id="feat-title" class="mt-1 text-2xl font-bold text-ink-900 sm:text-3xl">Available Solutions</h2>
+      <h2 id="feat-title" class="mt-1 text-2xl font-bold text-ink-900 sm:text-3xl">Available Reports</h2>
       <p class="mt-2 text-sm text-ink-500">Browse the latest reports and market intelligence products.</p>
     </div>
-    <a routerLink="/solutions" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-800 hover:text-brand-600">
-      View all solutions <app-icon name="arrow-right" class="size-4" />
+    <a routerLink="/reports" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-800 hover:text-brand-600">
+      View all reports <app-icon name="arrow-right" class="size-4" />
     </a>
   </div>
   @if (products().length) {
@@ -48,7 +48,7 @@
   } @else {
     <div class="mt-6 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-5 py-8 text-center">
       <p class="text-sm text-ink-500">New intelligence products are being prepared. Please check back soon.</p>
-      <a routerLink="/solutions" class="btn-outline mt-4">Explore solutions</a>
+      <a routerLink="/reports" class="btn-outline mt-4">Explore reports</a>
     </div>
   }
 </section>
@@ -59,7 +59,7 @@
   <ul class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     @for (c of categories(); track c.slug) {
       <li>
-        <a routerLink="/solutions" [queryParams]="{ category: c.slug }"
+        <a routerLink="/reports" [queryParams]="{ category: c.slug }"
            class="group relative flex h-full flex-col rounded-card bg-linear-to-br p-5 shadow-soft ring-1 ring-white transition hover:-translate-y-1 hover:shadow-card"
            [class]="c.tint">
           <span class="grid size-11 place-items-center rounded-2xl bg-white shadow-soft" [class]="c.iconColor">
