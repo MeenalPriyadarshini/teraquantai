@@ -8,7 +8,7 @@ import { Icon } from '../../shared/ui/icon';
 import { PageHeader } from '../../shared/ui/page-header';
 
 @Component({
-  selector: 'app-solutions',
+  selector: 'app-reports',
   imports: [RouterLink, Icon, PageHeader, ProductCard],
   templateUrl: './solutions.html',
 })
@@ -39,6 +39,6 @@ export class Solutions {
   }
 
   constructor() {
-    inject(SeoService).set('Solutions', 'Browse AI-powered forecasting and intelligence solutions for agriculture, energy, markets and industry.');
+    inject(SeoService).set('Reports', 'Browse AI-powered reports and market intelligence for agriculture, energy, commodities and industry.');
   }
 }
