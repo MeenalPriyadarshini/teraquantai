@@ -15,7 +15,9 @@ export class Home {
   private readonly catalog = inject(CatalogService);
 
   protected readonly categories = toSignal(this.catalog.getCategories(), { initialValue: [] });
-  protected readonly featured = toSignal(this.catalog.getFeaturedProducts(), { initialValue: [] });
+  // Load the public catalogue, not only the featured subset, so customers can
+  // see currently published products immediately below the hero.
+  protected readonly products = toSignal(this.catalog.getProducts({ size: 100 }), { initialValue: [] });
 
   protected readonly steps = [
     { n: '1', title: 'Explore', text: 'Browse solutions by market or industry.' },
