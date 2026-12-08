@@ -10,8 +10,10 @@ const page = (path: string, title: string) => ({
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
-  { path: 'solutions', title: 'Solutions | TerraQuantAI', loadComponent: () => import('./features/solutions/solutions').then((m) => m.Solutions) },
-  { path: 'solutions/:slug', loadComponent: () => import('./features/product-detail/product-detail').then((m) => m.ProductDetail) },
+  { path: 'reports', title: 'Reports | TerraQuantAI', loadComponent: () => import('./features/solutions/solutions').then((m) => m.Solutions) },
+  { path: 'reports/:slug', title: 'Report | TerraQuantAI', loadComponent: () => import('./features/product-detail/product-detail').then((m) => m.ProductDetail) },
+  { path: 'solutions', pathMatch: 'full', redirectTo: 'reports' },
+  { path: 'solutions/:slug', redirectTo: 'reports/:slug' },
   { path: 'cart', title: 'Your Cart | TerraQuantAI', canActivate: [authGuard], loadComponent: () => import('./features/cart/cart').then((m) => m.Cart) },
 
   { path: 'login', title: 'Login | TerraQuantAI', loadComponent: () => import('./features/auth/login').then((m) => m.Login) },
