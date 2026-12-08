@@ -17,7 +17,7 @@ export const NAV: NavItem[] = [
   { label: 'Home', path: '/', exact: true },
   {
     label: 'Reports', path: '/reports',
-    children: CATEGORIES.map((c) => ({ label: c.name, path: '/solutions', query: { category: c.slug } })),
+    children: CATEGORIES.map((c) => ({ label: c.name, path: '/reports', query: { category: c.slug } })),
   },
   { label: 'About', path: '/about' },
   {
