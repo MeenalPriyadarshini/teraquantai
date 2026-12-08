@@ -32,3 +32,5 @@ backend/bin/
 
 # Private uploaded reports (never commit customer or product files)
 .private-storage/
+
+database-backups/
