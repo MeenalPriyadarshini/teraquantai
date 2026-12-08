@@ -190,8 +190,8 @@ public class AdminController {
         if (versionCount == null || versionCount == 0)
             throw new IllegalArgumentException("Upload a report file before publishing this product.");
         Object price = item.get("pricePaise");
-        if (!(price instanceof Number) || ((Number) price).longValue() <= 0)
-            throw new IllegalArgumentException("Set a selling price greater than zero before publishing.");
+        if (!(price instanceof Number) || ((Number) price).longValue() < 0)
+            throw new IllegalArgumentException("Set a price of zero for a free report or a positive price for a paid report.");
         jdbc.update("update products set status='PUBLISHED',published_at=coalesce(published_at,now()),updated_at=now() where id=?", id);
         return product(id);
     }
