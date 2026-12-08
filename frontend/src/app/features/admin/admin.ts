@@ -159,7 +159,7 @@ const emptyProductForm = (): ProductForm => ({
                     @if (product.status === 'PUBLISHED') {
                       <button type="button" class="btn-outline" (click)="changeStatus(product, 'unpublish')">Unpublish</button>
                     } @else if (product.status !== 'ARCHIVED') {
-                      <button type="button" class="btn-primary" [disabled]="product.versionCount === 0 || !product.pricePaise" (click)="changeStatus(product, 'publish')">Publish</button>
+                      <button type="button" class="btn-primary" [disabled]="product.versionCount === 0 || product.pricePaise === null" (click)="changeStatus(product, 'publish')">Publish</button>
                     }
                     @if (product.status !== 'ARCHIVED') {
                       <button type="button" class="btn-outline" (click)="changeStatus(product, 'archive')">Archive</button>
@@ -359,7 +359,7 @@ export class Admin {
     this.error.set('');
     this.notice.set('');
     if (this.form.priceRupees !== null && this.form.priceRupees < 0) {
-      this.error.set('Price cannot be negative. A zero-priced draft can be saved, but it cannot be published.');
+      this.error.set('Price cannot be negative. Use ₹0.00 for a free report, or enter a positive price for a paid report.');
       return;
     }
     const body = {
