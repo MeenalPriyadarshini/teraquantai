@@ -6,6 +6,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Client },
   { path: 'solutions', renderMode: RenderMode.Client },
   { path: 'solutions/:slug', renderMode: RenderMode.Client },
+  { path: 'reports', renderMode: RenderMode.Client },
+  { path: 'reports/:slug', renderMode: RenderMode.Client },
 
   // Session-dependent pages are client-rendered; do not prerender user data.
   { path: 'account', renderMode: RenderMode.Client },
