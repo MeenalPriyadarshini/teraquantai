@@ -33,7 +33,7 @@ import { ProductImage } from './product-image';
           </dl>
           <div class="mt-auto flex items-center justify-between pt-5">
             <span class="text-sm font-semibold" [class.text-emerald-700]="product().pricePaise === 0" [class.text-ink-900]="product().pricePaise !== 0">{{ product().pricePaise === 0 ? 'Free' : (product().pricePaise | inr) }}</span>
-            <a [routerLink]="['/solutions', product().slug]" class="btn-primary px-4! py-2!">
+            <a [routerLink]="['/reports', product().slug]" class="btn-primary px-4! py-2!">
               View details <app-icon name="arrow-right" class="size-4" />
             </a>
           </div>
