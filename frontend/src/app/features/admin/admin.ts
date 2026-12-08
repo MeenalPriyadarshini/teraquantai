@@ -68,7 +68,7 @@ interface AdminVersion {
 const emptyProductForm = (): ProductForm => ({
   title: '', slug: '', categorySlug: '', summary: '', market: '',
   forecastStartDate: '', forecastEndDate: '', frequency: '',
-  priceRupees: null, format: 'PDF',
+  priceRupees: 0, format: 'PDF',
 });
 
 @Component({
@@ -239,7 +239,7 @@ const emptyProductForm = (): ProductForm => ({
                 <input class="input-field mt-1 w-full" name="frequency" placeholder="e.g. Daily estimates" [(ngModel)]="form.frequency">
               </label>
               <div class="grid grid-cols-2 gap-3">
-                <label class="block text-sm font-medium">Price (INR)
+                <label class="block text-sm font-medium">Price (INR) · enter 0 for Free
                   <input class="input-field mt-1 w-full" type="number" min="0" step="0.01" name="priceRupees" [(ngModel)]="form.priceRupees">
                 </label>
                 <label class="block text-sm font-medium">Report format
