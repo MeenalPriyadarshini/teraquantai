@@ -9,10 +9,20 @@ import { AuthService } from '../../core/services/auth.service';
 interface AdminSummary {
   publishedProducts: number;
   draftProducts: number;
+  freeDraftProducts: number;
+  paidDraftProducts: number;
   archivedProducts: number;
   totalProducts: number;
   customers: number;
   totalOrders: number;
+}
+interface AdminCustomer {
+  id: string;
+  email: string;
+  displayName: string;
+  emailVerified: boolean;
+  enabled: boolean;
+  createdAt: string;
 }
 interface AdminCategory {
   id: string;
@@ -53,6 +63,7 @@ interface ProductForm {
   forecastEndDate: string;
   frequency: string;
   priceRupees: number | null;
+  productType: 'FREE' | 'PAID';
   format: 'PDF' | 'PPT';
 }
 interface AdminVersion {
@@ -68,7 +79,7 @@ interface AdminVersion {
 const emptyProductForm = (): ProductForm => ({
   title: '', slug: '', categorySlug: '', summary: '', market: '',
   forecastStartDate: '', forecastEndDate: '', frequency: '',
-  priceRupees: 0, format: 'PDF',
+  priceRupees: 0, productType: 'FREE', format: 'PDF',
 });
 
 @Component({
@@ -99,9 +110,10 @@ const emptyProductForm = (): ProductForm => ({
         <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('')"><p class="text-sm text-ink-500">All products</p><p class="mt-2 text-3xl font-extrabold">{{ s.totalProducts }}</p><p class="mt-1 text-xs text-brand-700">View all products →</p></button>
           <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('PUBLISHED')"><p class="text-sm text-ink-500">Published reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.publishedProducts }}</p><p class="mt-1 text-xs text-brand-700">View published →</p></button>
-          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('DRAFT')"><p class="text-sm text-ink-500">Draft reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.draftProducts }}</p><p class="mt-1 text-xs text-brand-700">View drafts →</p></button>
+          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('DRAFT', 'FREE')"><p class="text-sm text-ink-500">Free drafts</p><p class="mt-2 text-3xl font-extrabold">{{ s.freeDraftProducts }}</p><p class="mt-1 text-xs text-brand-700">View free drafts →</p></button>
+          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('DRAFT', 'PAID')"><p class="text-sm text-ink-500">Paid drafts</p><p class="mt-2 text-3xl font-extrabold">{{ s.paidDraftProducts }}</p><p class="mt-1 text-xs text-brand-700">View paid drafts →</p></button>
           <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="openProductList('ARCHIVED')"><p class="text-sm text-ink-500">Archived reports</p><p class="mt-2 text-3xl font-extrabold">{{ s.archivedProducts }}</p><p class="mt-1 text-xs text-brand-700">View archived →</p></button>
-          <article class="card p-5"><p class="text-sm text-ink-500">Customers</p><p class="mt-2 text-3xl font-extrabold">{{ s.customers }}</p></article>
+          <button type="button" class="card w-full p-5 text-left transition hover:border-brand-300 hover:shadow-md" (click)="showCustomers()"><p class="text-sm text-ink-500">Customer accounts</p><p class="mt-2 text-3xl font-extrabold">{{ s.customers }}</p><p class="mt-1 text-xs text-brand-700">View customer list →</p></button>
           <article class="card p-5"><p class="text-sm text-ink-500">Orders</p><p class="mt-2 text-3xl font-extrabold">{{ s.totalOrders }}</p></article>
         </div>
       }
@@ -121,6 +133,19 @@ const emptyProductForm = (): ProductForm => ({
             </div>
           </div>
 
+          @if (customersVisible()) {
+            <section class="card mt-5 p-5" id="customer-accounts">
+              <div class="flex items-center justify-between gap-3"><div><h3 class="font-bold text-ink-900">Customer accounts</h3><p class="text-xs text-ink-500">Registered customer accounts; administrator accounts are excluded.</p></div><button type="button" class="btn-outline" (click)="customersVisible.set(false)">Close</button></div>
+              <div class="mt-4 divide-y divide-slate-100">
+                @for (customer of customers(); track customer.id) {
+                  <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div><p class="text-sm font-semibold text-ink-900">{{ customer.displayName || 'No display name' }}</p><p class="text-sm text-ink-600">{{ customer.email }}</p><p class="text-xs text-ink-500">Joined {{ customer.createdAt | date:'mediumDate' }}</p></div>
+                    <div class="flex gap-2 text-xs"><span class="rounded-full bg-slate-100 px-2 py-1">{{ customer.emailVerified ? 'Email verified' : 'Unverified' }}</span><span class="rounded-full px-2 py-1" [class.bg-emerald-50]="customer.enabled" [class.text-emerald-800]="customer.enabled" [class.bg-amber-50]="!customer.enabled">{{ customer.enabled ? 'Active' : 'Disabled' }}</span></div>
+                  </div>
+                } @empty { <p class="py-4 text-sm text-ink-500">No customer accounts yet.</p> }
+              </div>
+            </section>
+          }
           <div class="mt-5 space-y-3">
             @for (product of products(); track product.id) {
               <article class="card p-5">
@@ -238,10 +263,21 @@ const emptyProductForm = (): ProductForm => ({
               <label class="block text-sm font-medium">Forecast frequency
                 <input class="input-field mt-1 w-full" name="frequency" placeholder="e.g. Daily estimates" [(ngModel)]="form.frequency">
               </label>
-              <div class="grid grid-cols-2 gap-3">
-                <label class="block text-sm font-medium">Price (INR) · enter 0 for Free
-                  <input class="input-field mt-1 w-full" type="number" min="0" step="0.01" name="priceRupees" [(ngModel)]="form.priceRupees">
+              <label class="block text-sm font-medium">Report type
+                <select class="input-field mt-1 w-full" name="productType" [(ngModel)]="form.productType" (ngModelChange)="form.priceRupees = $event === 'FREE' ? 0 : (form.priceRupees === 0 ? null : form.priceRupees)">
+                  <option value="FREE">Free report</option>
+                  <option value="PAID">Paid report</option>
+                </select>
+              </label>
+              @if (form.productType === 'FREE') {
+                <p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">This report will be created as a free draft. Customers can view and download it after publication (PDF only).</p>
+              } @else {
+                <label class="block text-sm font-medium">Price (INR)
+                  <input class="input-field mt-1 w-full" type="number" min="0.01" step="0.01" name="priceRupees" required [(ngModel)]="form.priceRupees">
                 </label>
+              }
+              <div class="grid grid-cols-2 gap-3">
+                <div></div>
                 <label class="block text-sm font-medium">Report format
                   <select class="input-field mt-1 w-full" name="format" [(ngModel)]="form.format"><option value="PDF">PDF</option><option value="PPT">PPT / PPTX</option></select>
                 </label>
@@ -296,6 +332,9 @@ export class Admin {
   protected form = emptyProductForm();
   protected search = '';
   protected statusFilter = '';
+  protected pricingFilter = '';
+  protected readonly customers = signal<AdminCustomer[]>([]);
+  protected readonly customersVisible = signal(false);
   protected newCategoryName = '';
   protected newCategorySlug = '';
   protected newCategoryDescription = '';
@@ -321,8 +360,9 @@ export class Admin {
     });
   }
 
-  protected openProductList(status: string): void {
+  protected openProductList(status: string, pricing = ''): void {
     this.statusFilter = status;
+    this.pricingFilter = pricing;
     this.search = '';
     this.loadProducts();
     setTimeout(() => document.getElementById('product-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
@@ -331,10 +371,19 @@ export class Admin {
   protected loadProducts(): void {
     let params = new HttpParams();
     if (this.statusFilter) params = params.set('status', this.statusFilter);
+    if (this.pricingFilter) params = params.set('pricing', this.pricingFilter);
     if (this.search.trim()) params = params.set('search', this.search.trim());
     this.http.get<AdminProduct[]>(`${this.baseUrl}/admin/products`, { params, withCredentials: true }).subscribe({
       next: data => this.products.set(data),
       error: error => this.showError(error, 'Could not load products.'),
+    });
+  }
+
+  protected showCustomers(): void {
+    this.customersVisible.set(true);
+    this.http.get<AdminCustomer[]>(`${this.baseUrl}/admin/customers`, { withCredentials: true }).subscribe({
+      next: data => this.customers.set(data),
+      error: error => this.showError(error, 'Could not load customer accounts.'),
     });
   }
 
@@ -350,6 +399,7 @@ export class Admin {
       summary: product.summary, market: product.market ?? '',
       forecastStartDate: product.forecastStartDate ?? '', forecastEndDate: product.forecastEndDate ?? '',
       frequency: product.frequency ?? '', priceRupees: product.pricePaise === null ? null : product.pricePaise / 100,
+      productType: product.pricePaise === 0 ? 'FREE' : 'PAID',
       format: product.format ?? 'PDF',
     };
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -369,7 +419,7 @@ export class Admin {
       forecastStartDate: this.form.forecastStartDate || null,
       forecastEndDate: this.form.forecastEndDate || null,
       frequency: this.form.frequency.trim() || null,
-      pricePaise: this.form.priceRupees === null ? null : Math.round(this.form.priceRupees * 100),
+      pricePaise: this.form.productType === 'FREE' ? 0 : (this.form.priceRupees === null ? null : Math.round(this.form.priceRupees * 100)),
       format: this.form.format,
     };
     const id = this.editingId();
