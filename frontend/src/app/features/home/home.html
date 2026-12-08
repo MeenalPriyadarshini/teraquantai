@@ -1,23 +1,22 @@
 <!-- HERO -->
-<section class="relative isolate flex min-h-[30rem] items-center overflow-hidden lg:min-h-[36rem]">
+<section class="relative isolate flex min-h-[22rem] items-center overflow-hidden lg:min-h-[27rem]">
   <picture class="absolute inset-0 -z-20">
     <source type="image/webp" srcset="images/hero-bg.webp" />
     <img src="images/hero-bg.jpg" alt="" width="1920" height="800" fetchpriority="high"
          class="h-full w-full object-cover object-[70%_center]" />
   </picture>
-  <!-- readability overlay: strong on mobile, fades left-to-right on desktop -->
-  <div class="absolute inset-0 -z-10 bg-white/80 lg:bg-white/0 lg:bg-linear-to-r lg:from-white lg:from-40% lg:via-white/70 lg:via-60% lg:to-transparent lg:to-85%"></div>
+  <div class="absolute inset-0 -z-10 bg-white/85 lg:bg-white/10 lg:bg-linear-to-r lg:from-white lg:from-40% lg:via-white/70 lg:via-60% lg:to-transparent lg:to-85%"></div>
 
-  <div class="container-page py-14 lg:py-24">
+  <div class="container-page py-9 lg:py-14">
     <div class="max-w-xl">
       <span class="badge"><app-icon name="sparkle" class="size-3.5" /> AI-Powered Intelligence</span>
-      <h1 class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+      <h1 class="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
         Intelligence<br /><span class="text-gradient">That Moves Markets.</span>
       </h1>
-      <p class="mt-5 text-lg leading-relaxed text-ink-700">
+      <p class="mt-4 max-w-lg text-base leading-relaxed text-ink-700 sm:text-lg">
         Explore specialized AI-powered forecasting and insights for agriculture, energy, markets and beyond.
       </p>
-      <div class="mt-8 flex flex-wrap gap-3">
+      <div class="mt-6 flex flex-wrap gap-3">
         <a routerLink="/solutions" class="btn-primary">Explore Solutions <app-icon name="arrow-right" class="size-4" /></a>
         <a routerLink="/about" class="btn-outline">
           <span class="grid size-5 place-items-center rounded-full bg-brand-800 text-white"><app-icon name="play" class="size-3" /></span>
@@ -28,21 +27,47 @@
   </div>
 </section>
 
+<!-- AVAILABLE PRODUCTS: placed immediately after the hero -->
+<section class="container-page py-8 sm:py-10" aria-labelledby="feat-title">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Explore the catalogue</p>
+      <h2 id="feat-title" class="mt-1 text-2xl font-bold text-ink-900 sm:text-3xl">Available Solutions</h2>
+      <p class="mt-2 text-sm text-ink-500">Browse the latest reports and market intelligence products.</p>
+    </div>
+    <a routerLink="/solutions" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-800 hover:text-brand-600">
+      View all solutions <app-icon name="arrow-right" class="size-4" />
+    </a>
+  </div>
+  @if (products().length) {
+    <ul class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      @for (p of products(); track p.slug) {
+        <li><app-product-card [product]="p" /></li>
+      }
+    </ul>
+  } @else {
+    <div class="mt-6 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-5 py-8 text-center">
+      <p class="text-sm text-ink-500">New intelligence products are being prepared. Please check back soon.</p>
+      <a routerLink="/solutions" class="btn-outline mt-4">Explore solutions</a>
+    </div>
+  }
+</section>
+
 <!-- CATEGORIES -->
-<section class="container-page py-12" aria-labelledby="cat-title">
-  <h2 id="cat-title" class="section-title">Explore Our Intelligence Solutions</h2>
-  <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+<section class="container-page py-8 sm:py-10" aria-labelledby="cat-title">
+  <h2 id="cat-title" class="section-title">Explore by Industry</h2>
+  <ul class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     @for (c of categories(); track c.slug) {
       <li>
         <a routerLink="/solutions" [queryParams]="{ category: c.slug }"
-           class="group relative flex h-full flex-col rounded-card bg-linear-to-br p-6 shadow-soft ring-1 ring-white transition hover:-translate-y-1 hover:shadow-card"
+           class="group relative flex h-full flex-col rounded-card bg-linear-to-br p-5 shadow-soft ring-1 ring-white transition hover:-translate-y-1 hover:shadow-card"
            [class]="c.tint">
-          <span class="grid size-12 place-items-center rounded-2xl bg-white shadow-soft" [class]="c.iconColor">
-            <app-icon [name]="c.icon" class="size-6" />
+          <span class="grid size-11 place-items-center rounded-2xl bg-white shadow-soft" [class]="c.iconColor">
+            <app-icon [name]="c.icon" class="size-5" />
           </span>
-          <h3 class="mt-5 text-lg font-bold">{{ c.name }}</h3>
+          <h3 class="mt-4 text-base font-bold">{{ c.name }}</h3>
           <p class="mt-1 text-sm text-ink-500">{{ c.blurb }}</p>
-          <span class="mt-5 grid size-9 place-items-center self-end rounded-full bg-brand-800 text-white transition group-hover:translate-x-1">
+          <span class="mt-4 grid size-8 place-items-center self-end rounded-full bg-brand-800 text-white transition group-hover:translate-x-1">
             <app-icon name="arrow-right" class="size-4" />
           </span>
         </a>
@@ -51,22 +76,9 @@
   </ul>
 </section>
 
-<!-- FEATURED SOLUTIONS (empty slots are filled by adding products to the data source) -->
-<section class="container-page py-12" aria-labelledby="feat-title">
-  <h2 id="feat-title" class="section-title">Featured Solutions</h2>
-  <ul class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-    @for (p of featured(); track p.slug) {
-      <li><app-product-card [product]="p" /></li>
-    }
-  </ul>
-  <div class="mt-8 text-center">
-    <a routerLink="/solutions" class="btn-outline">View all solutions <app-icon name="arrow-right" class="size-4" /></a>
-  </div>
-</section>
-
 <!-- BANNER -->
-<section class="container-page py-8">
-  <div class="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-950 via-brand-900 to-brand-700 px-6 py-12 text-white shadow-card sm:px-12">
+<section class="container-page py-7">
+  <div class="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-950 via-brand-900 to-brand-700 px-6 py-10 text-white shadow-card sm:px-12">
     <div class="relative z-10 max-w-md">
       <h2 class="text-3xl font-extrabold leading-tight text-white! sm:text-4xl">
         Smarter Decisions.<br /><span class="text-brand-300">Greater Opportunities.</span>
@@ -82,9 +94,9 @@
 </section>
 
 <!-- HOW IT WORKS -->
-<section class="container-page py-12" aria-labelledby="how-title">
+<section class="container-page py-8 sm:py-10" aria-labelledby="how-title">
   <h2 id="how-title" class="section-title">How It Works</h2>
-  <ol class="mt-10 grid gap-5 md:grid-cols-3">
+  <ol class="mt-7 grid gap-4 md:grid-cols-3">
     @for (s of steps; track s.n) {
       <li class="card p-6 text-center">
         <span class="mx-auto grid size-11 place-items-center rounded-full bg-brand-800 text-base font-bold text-white">{{ s.n }}</span>
@@ -96,9 +108,9 @@
 </section>
 
 <!-- WHY CHOOSE -->
-<section class="container-page py-12" aria-labelledby="why-title">
+<section class="container-page py-8 sm:py-10" aria-labelledby="why-title">
   <h2 id="why-title" class="section-title">Why Choose TerraQuantAI?</h2>
-  <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+  <ul class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     @for (b of benefits; track b.title) {
       <li class="card p-6 text-center">
         <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600"><app-icon [name]="b.icon" class="size-6" /></span>
