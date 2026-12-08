@@ -33,10 +33,20 @@ public class AdminController {
         return Map.of(
             "publishedProducts", count("select count(*) from products where status='PUBLISHED'"),
             "draftProducts", count("select count(*) from products where status='DRAFT'"),
+            "freeDraftProducts", count("select count(*) from products where status='DRAFT' and price_paise=0"),
+            "paidDraftProducts", count("select count(*) from products where status='DRAFT' and price_paise>0"),
             "archivedProducts", count("select count(*) from products where status='ARCHIVED'"),
             "totalProducts", count("select count(*) from products"),
             "customers", count("select count(*) from users where role='CUSTOMER'"),
             "totalOrders", count("select count(*) from customer_orders"));
+    }
+
+    @GetMapping("/customers")
+    public List<Map<String,Object>> customers() {
+        return jdbc.queryForList(
+            "select id,email,coalesce(display_name,'') as \"displayName\","
+                + "email_verified as \"emailVerified\",enabled,created_at as \"createdAt\" "
+                + "from users where role='CUSTOMER' order by created_at desc");
     }
 
     @GetMapping("/categories")
@@ -85,8 +95,12 @@ public class AdminController {
 
     @GetMapping("/products")
     public List<Map<String,Object>> products(@RequestParam(required=false) String status,
+            @RequestParam(required=false) String pricing,
             @RequestParam(required=false) String search) {
         String normalizedStatus = status == null || status.isBlank() ? null : status.trim().toUpperCase();
+        String normalizedPricing = pricing == null || pricing.isBlank() ? null : pricing.trim().toUpperCase();
+        if (normalizedPricing != null && !List.of("FREE","PAID").contains(normalizedPricing))
+            throw new IllegalArgumentException("Unknown product pricing filter.");
         if (normalizedStatus != null && !List.of("DRAFT","PUBLISHED","ARCHIVED").contains(normalizedStatus))
             throw new IllegalArgumentException("Unknown product status.");
         String term = search == null || search.isBlank() ? null : "%" + search.trim().toLowerCase() + "%";
@@ -100,9 +114,11 @@ public class AdminController {
                 + "(select original_filename from product_versions v where v.product_id=p.id order by version_number desc limit 1) as \"latestFilename\","
                 + "(select file_size_bytes from product_versions v where v.product_id=p.id order by version_number desc limit 1) as \"latestFileSizeBytes\" "
                 + "from products p join categories c on c.id=p.category_id "
-                + "where (cast(? as text) is null or p.status=?) and (cast(? as text) is null or lower(p.title || ' ' || p.slug) like ?) "
+                + "where (cast(? as text) is null or p.status=?) "
+                + "and (cast(? as text) is null or (?='FREE' and p.price_paise=0) or (?='PAID' and p.price_paise>0)) "
+                + "and (cast(? as text) is null or lower(p.title || ' ' || p.slug) like ?) "
                 + "order by p.updated_at desc",
-            normalizedStatus, normalizedStatus, term, term);
+            normalizedStatus, normalizedStatus, normalizedPricing, normalizedPricing, normalizedPricing, term, term);
     }
 
     public record ProductRequest(
