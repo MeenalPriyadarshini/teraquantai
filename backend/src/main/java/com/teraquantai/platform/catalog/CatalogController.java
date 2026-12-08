@@ -1,15 +1,28 @@
 package com.teraquantai.platform.catalog;
 
+import com.teraquantai.platform.storage.PrivateFileStorage;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1")
 public class CatalogController {
     private final JdbcTemplate jdbc;
-    public CatalogController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final PrivateFileStorage storage;
+
+    public CatalogController(JdbcTemplate jdbc, PrivateFileStorage storage) {
+        this.jdbc = jdbc;
+        this.storage = storage;
+    }
 
     @GetMapping("/health")
     public Map<String, String> health() {
@@ -77,5 +90,44 @@ public class CatalogController {
             + "left join lateral (select file_format,version_number,created_at from product_versions "
             + "where product_id=p.id order by version_number desc limit 1) v on true "
             + "where p.slug=? and p.status='PUBLISHED' and c.active=true", slug);
+    }
+
+    /** Public access is restricted to published, explicitly free PDF reports. */
+    @GetMapping("/catalog/products/{slug}/report")
+    public ResponseEntity<byte[]> freePdf(@PathVariable String slug,
+            @RequestParam(defaultValue="false") boolean download) throws IOException {
+        List<Map<String,Object>> matches = jdbc.queryForList("""
+            select v.storage_key, v.original_filename
+            from products p
+            join categories c on c.id=p.category_id and c.active=true
+            join lateral (
+                select storage_key, original_filename, file_format
+                from product_versions
+                where product_id=p.id
+                order by version_number desc
+                limit 1
+            ) v on true
+            where p.slug=? and p.status='PUBLISHED'
+              and p.price_paise=0 and v.file_format='PDF'
+            """, slug);
+        if (matches.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                "This free PDF report is not available.");
+        }
+
+        Map<String,Object> file = matches.get(0);
+        byte[] bytes = storage.read(String.valueOf(file.get("storage_key")));
+        String filename = String.valueOf(file.get("original_filename"))
+            .replaceAll("[\\\\/\\r\\n\\t\\\"]", "_");
+        ContentDisposition disposition = ContentDisposition.builder(download ? "attachment" : "inline")
+            .filename(filename).build();
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_PDF)
+            .contentLength(bytes.length)
+            .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+            .header(HttpHeaders.CACHE_CONTROL, "private, no-store, max-age=0")
+            .header("X-Content-Type-Options", "nosniff")
+            .body(bytes);
     }
 }
